@@ -1,0 +1,179 @@
+# 06 — Progresso (PROGRESS)
+
+> **Legenda de status:** `CONFIRMADO` · `PROPOSTO` · `PENDENTE`.
+> Registro das tarefas executadas e da auditoria correspondente.
+
+## TAREFA 001 — Fundação do projeto — `CONFIRMADO` (concluída, com pendências listadas abaixo)
+
+Data: 22/11/2026.
+
+### A. Auditoria (Etapa A) — achados
+
+| Item | Descoberta |
+|---|---|
+| Godot instalada | 4.6.2.stable.official (win64), executável em `OneDrive\Área de Trabalho\Godot_v4.6.2-stable_win64.exe` |
+| Godot exigida | 4.6 (`config/features`) — compatível |
+| Renderizador | Forward+; driver Windows `d3d12`; filtro de textura *nearest*; anisotropia 0 |
+| Física | Jolt Physics 3D; camadas nomeadas 1 ambiente / 2 player / 3 inimigos / 4 interagíveis / 9 obj |
+| Cena principal (antes) | `uid://bme2isrblupd3` = `res://Scenes/world_test.tscn` |
+| Cenas existentes | `Scenes/world_test.tscn`, `Scenes/Player.tscn` |
+| Scripts existentes | `Scripts/player.gd` (movimento básico com `ui_*`) |
+| Assets existentes | `Assets/player/*.png` (5 spritesheets idle, 4 direções) + `.import` |
+| Estrutura de pastas | Somente `Assets/`, `Scenes/`, `Scripts/` (caixa maiúscula) |
+| Git | **Não havia repositório** (nenhum diretório `.git`) |
+| Documentação | Apenas `AGENTS.md` + `.editorconfig`; nenhum `docs/` |
+| Erros de importação/parsing (linha de base) | **Nenhum** — editor, execução da cena e parse do script retornaram exit 0 antes das alterações |
+| Anomalia pré-existente | Transform de `Scenes/Player.tscn` → nó `Camera3D`: eixo Z com comprimento ≈ 59 (matriz não ortogonal). **Não alterado** (fora do escopo); ver D-006/Pendências |
+| OneDrive | Projeto sincronizado via OneDrive (risco de locks no `.godot/`) — D-011 |
+
+### B. Estrutura criada (Etapa B)
+
+Pastas novas (subpastas das raízes existentes por causa do case-insensitive do Windows — D-004):
+
+- `Assets/characters`, `Assets/environments`, `Assets/audio`, `Assets/ui`
+- `Scenes/core`, `Scenes/characters`, `Scenes/levels`, `Scenes/enemies`, `Scenes/ui`
+- `Scripts/core`, `Scripts/characters`, `Scripts/systems`, `Scripts/enemies`, `Scripts/interactions`
+- `resources/`, `tests/`, `docs/`
+- `.gitkeep` nas pastas vazias (preservação no Git)
+
+Nenhum arquivo pré-existente foi movido, renomeado ou excluído.
+
+### C. Documentação (Etapa C)
+
+Criados em `docs/`: `00_GAME_VISION.md`, `01_GAME_DESIGN.md`, `02_TECHNICAL_ARCHITECTURE.md`, `03_SYSTEMS.md`, `04_ROADMAP.md`, `05_DECISIONS.md`, `06_PROGRESS.md` (este), `07_AI_HANDOFF.md`.
+
+- **GDD v1.1 não localizado** → todas as decisões de design marcadas `PENDENTE`; estrutura criada aguardando importação (D-009).
+- `AGENTS.md` preservado sem modificações.
+
+### D. Configuração Godot (Etapa D)
+
+- `Scenes/core/main.tscn` (novo): instância de `world_test.tscn` + geometria de referência (bloco, pilastro, laje, marcador, com colisão e materiais provisórios) + `OverviewCamera` inclinada.
+- `project.godot`: `run/main_scene` → `res://Scenes/core/main.tscn`; seção `[input]` com `move_left/right/up/down` e `interact`.
+- `Scenes/world_test.tscn`, `Scenes/Player.tscn` e `Scripts/player.gd`: **inalterados**.
+
+### E. Git (Etapa E)
+
+- `git init` local (branch `main`), **nenhum commit** (aguarda autorização — D-008).
+- `.gitignore` criado (`.godot/`, binários de exportação, temporários/OS).
+
+### F. Validação (Etapa F) — executada de fato
+
+| # | Teste | Comando | Resultado |
+|---|---|---|---|
+| 1 | Importação/abertura no editor | `godot --headless --path . --editor --import --quit` | `PASS` (exit 0, sem erros) |
+| 2 | Parse do script pré-existente | `godot --headless --path . --check-only -s res://Scripts/player.gd` | `PASS` (exit 0) |
+| 3 | Execução da cena principal (antes das alterações) | `godot --headless --path . --quit-after 60` | `PASS` (exit 0) |
+| 4 | Teste automatizado da fundação | `godot --headless --path . -s res://tests/validate_foundation.gd` | `PASS` — 29 verificações OK, exit 0 |
+| 5 | Execução da cena principal (depois das alterações) | `godot --headless --path . --quit-after 90` | `PASS` (exit 0, sem erros/avisos) |
+| 6 | Referências quebradas | coberto pelo teste 4 (carrega todas as cenas/scripts-chave) | `PASS` |
+| 7 | Inspeção Git | `git status` | executado — ver Estado Git no relatório |
+
+Limitações: **não foi possível validar visualmente** (janela/renderização) nem testar em Linux neste ambiente. Headless não verifica enquadramento da câmera, iluminação ou aparência dos materiais.
+
+### Pendências que exigem decisão humana
+
+1. Importar o GDD v1.1 (D-009).
+2. Validar visualmente a câmera inclinada e a geometria de referência na janela do jogo.
+3. Decidir o repasse de câmera para o player (D-006) e o destino da anomalia de escala em `Player/Camera3D`.
+4. Autorizar o primeiro commit (D-008).
+5. Decisões D-004 (caixa das pastas), D-010 (limite de FPS), D-011 (OneDrive).
+
+## TAREFA 002 — GDD + protótipo de personagem 2D em mundo 3D — `CONFIRMADO` (implementação e validação concluídas; validação visual pendente)
+
+Data: 24/11/2026.
+
+### A. Etapa 1 — Importação do GDD
+
+- `docs/GAME_DESIGN_V1.1_SOURCE.md` (ou variante) **não está no repositório** (busca `**/GAME_DESIGN*` sem resultados). Pendência D-009 reconfirmada; nenhum conteúdo de game design foi inferido ou alterado. `docs/01_GAME_DESIGN.md` permanece como estrutura de recebimento.
+
+### B. Etapa 2 — Auditoria do personagem
+
+| Item | Descoberta |
+|---|---|
+| Estado anterior | Implementação da TAREFA 002 já parcialmente presente (herança de sessão anterior não documentada): `player.gd` (8 direções com `move_*`), `player_visual.gd`, `follow_camera.gd`, `Player.tscn` com scripts, `OverviewCamera` já inativa, testes `validate_foundation.gd` (atualizado) e `validate_character_prototype.gd` |
+| Anomalia da câmera | `Scenes/Player.tscn` → nó `Camera3D`: transform com eixo Z ≈ 59 (matriz não ortogonal, TAREFA 001). **Causa provável:** escala acidental aplicada ao nó no editor. **Corrigido:** o nó está com transform identidade e `follow_camera.gd` redefine posição global e `look_at` a cada frame (D-015) |
+| Preservação | `world_test.tscn` intocado; geometria de referência da TAREFA 001 mantida; nenhum asset substituído; `OverviewCamera` mantida (inativa) |
+| GDD | Ausente (ver Etapa 1) |
+
+### C. Etapa 3–5 — Implementação (incremental, sobre a base existente)
+
+- **Controlador** (`Scripts/player.gd`, `CharacterBody3D`): 8 direções via `Input.get_vector` (diagonal já normalizada), aceleração/desaceleração/gravidade/velocidade como `@export`, `move_toward(rate * delta)` para independência de taxa de quadros, movimento relativo ao plano horizontal da câmera (`camera_relative_movement`), sem salto. Estrutura aceita multiplicadores futuros de corrida/furtividade sem reescrita.
+- **Visual** (`Scripts/player_visual.gd`, `AnimatedSprite3D`): separa apresentação de movimento; escolhe entre `down-idle`/`up-idle`/`right-idle` pelo eixo dominante do movimento **relativo à câmera**; esquerda = `flip_h`; mantém última direção parado. `pixel_size = 0.01875` (sprite 32×64 → 0,6 × 1,2 unidades, igual à caixa de colisão); sem billboard (evita inclinação artificial); sem deformação (escala do nó = 1).
+- **Câmera** (`Scripts/follow_camera.gd`, `Camera3D`): seguimento suave exponencial (`1 - exp(-sharpness * delta)`), `distance`/`pitch_degrees`/`yaw_degrees`/`aim_height` exportados, sem mouse-look, snap inicial, `look_at` por frame. Conflito resolvido: câmera do Player é a única ativa; `OverviewCamera` preservada inativa (D-006).
+- **Ambiente de teste** (`Scenes/core/main.tscn`): adicionadas 4 malhas visíveis (`WallNorthMesh`…`WallEastMesh`) às colisões de parede já existentes, para permitir verificação visual das colisões (D-014). Nenhuma outra cena alterada.
+
+### D. Validação (Etapa 7) — executada de fato
+
+| # | Teste | Comando | Resultado |
+|---|---|---|---|
+| 1 | Importação sem erros | `godot --headless --path . --editor --import --quit` | `PASS` (exit 0) |
+| 2 | Parsing dos scripts | `--check-only -s` em `player.gd`, `player_visual.gd`, `follow_camera.gd`, `validate_character_prototype.gd` | `PASS` (exit 0 em todos) |
+| 3 | Cena principal executa | `godot --headless --path . --quit-after 90` | `PASS` (exit 0, sem erros/avisos) |
+| 4 | Teste da fundação | `-s res://tests/validate_foundation.gd` | `PASS` (exit 0; inclui: OverviewCamera inativa, câmera do Player ativa) |
+| 5 | Teste do protótipo | `-s res://tests/validate_character_prototype.gd` | `PASS` (exit 0, ~45 verificações) |
+| 6 | Conflito de câmeras | coberto por 4 e 5 | `PASS` — exatamente 1 câmera ativa |
+| 7 | Inputs registrados | coberto por 4 e 5 | `PASS` — `move_*` com eventos (WASD + setas) |
+| 8 | Taxa de quadros | coberto por 5 | `PASS` — velocidade 4.00 em 30 e 120 TPS; distância por tempo igual dentro da tolerância |
+| 9 | Transformação da câmera | coberto por 5 | `PASS` — base global ortonal na execução |
+| 10 | Colisões/diagonal/orientação | coberto por 5 | `PASS` — parede x=2.45, obstáculo z=1.15, diagonal 4.00, 4 orientações corretas |
+
+Limitações da validação:
+
+- **Não foi possível inspeção visual** (janela/renderização indisponível neste ambiente). O headless não verifica enquadramento real, iluminação, legibilidade do pixel art nem aparência das paredes. A correção visual **não foi confirmada**.
+- Não testado em Linux neste ambiente.
+- `tests/_visual_probe_temp.gd` é uma sonda temporária (gera movimento automático sem foco de janela) para o teste manual visual — **remover após a validação visual** (requer autorização).
+
+### E. Pendências antes da próxima tarefa
+
+1. **Validação visual na janela do jogo** (etapa manual não executável aqui): enquadramento da câmera, legibilidade do sprite nas 4 direções, paredes/obstáculos visíveis.
+2. ~~Remover `tests/_visual_probe_temp.gd` após o teste visual.~~ → resolvido na TAREFA 002.1 (D-017).
+3. GDD v1.1 ausente (D-009) — `01_GAME_DESIGN.md` aguarda importação.
+4. Autorizar o primeiro commit (D-008) — Git segue **sem commits**.
+5. Decisões abertas: D-004, D-010 (resolvido na TAREFA 002.1), D-011.
+
+## TAREFA 002.1 — Consolidação do projeto — `CONFIRMADO` (validação automatizada aprovada; commit aguarda aprovação visual)
+
+Data: 24/11/2026.
+
+### A. Auditoria de posicionamento (Etapa 1)
+
+| Nó | Papel | Comportamento |
+|---|---|---|
+| `WorldTest/Player` (raiz `Node3D`) | Agrupador de instância / ponto de spawn (fixado em `(0, 0.75, 0)` em `world_test.tscn`) | **Fica parada** após o movimento — `move_and_slide()` não a afeta |
+| `WorldTest/Player/CharacterBody3D` | **Posição canônica do protagonista** (controlador `player.gd`) | Move-se, colide, é alvo da câmera (`target_path`) e pai do sprite |
+
+- Riscos identificados para sistemas futuros: leitura de posição na raiz retorna spawn obsoleta; caminho de câmera relativo (`../CharacterBody3D`) é sensível a renomeação de nó; teleporte via raiz funciona (o corpo é filho), mas leitura via raiz não. **Sem refatoração**: câmera, testes e visual já usam o corpo — nenhuma inconsistência atual comprovada (D-016).
+
+### B. Relação câmera ↔ sprite (Etapa 2)
+
+- Câmera: `yaw_degrees = 0`, `pitch_degrees = 35`, `distance = 7` → posicionada em `+Z` atrás do personagem, olhando para `-Z`. `AnimatedSprite3D` sem billboard, quadro voltado para `+Z` → frontal em relação à câmera.
+- Direções visuais derivam do movimento **relativo à base da câmera** (testadas programaticamente: `move_up`→`up-idle`, `move_down`→`down-idle`, `move_right`→`right-idle`, `move_left`→`right-idle`+`flip_h`).
+- **Sucesso visual NÃO declarado**: a verificação acima é lógica/programática; enquadramento e legibilidade dependem de teste na janela (pendente).
+
+### C. Referências de cenas/scripts (Etapa 3)
+
+- Importação e carregamento de `main.tscn`, `world_test.tscn`, `Player.tscn` e dos 3 scripts: válidos (testes da Seção E).
+
+### D. GDD e limpeza (Etapas 4, 5, 8)
+
+- `docs/GAME_DESIGN_V1.1_SOURCE.md` (busca `**/GAME_DESIGN*`): **não encontrado** → pendência D-009 mantida; `01_GAME_DESIGN.md` inalterado.
+- `tests/_visual_probe_temp.gd` + `.uid` **removidos** (temporário, sem dependentes, sem funcionalidade necessária — D-017).
+- `.gitignore` revisado: cobre `.godot/`, `exports/`, binários, temporários e `*.log`.
+- Auditoria de repositório: nenhum arquivo temporário órfão; **maior arquivo = 19,4 KB** (`validate_character_prototype.gd`); nenhum padrão de credencial/token encontrado.
+- Caixa das pastas (`Assets/`, `Scenes/`, `Scripts/`) preservada; `max_fps` não definido (meta de 30 FPS sem travar — D-010).
+
+### E. Validação (Etapa 9) — executada de fato
+
+| # | Teste | Resultado |
+|---|---|---|
+| 1 | `--headless --path . --editor --import --quit` | `PASS` (exit 0) |
+| 2 | `--check-only -s` em `player.gd`, `player_visual.gd`, `follow_camera.gd` | `PASS` (exit 0 em todos) |
+| 3 | `--headless --path . --quit-after 90` (inicialização da cena principal) | `PASS` (exit 0, sem erros/avisos) |
+| 4 | `-s res://tests/validate_foundation.gd` | `PASS` (exit 0) |
+| 5 | `-s res://tests/validate_character_prototype.gd` | `PASS` (exit 0, ~45 verificações) |
+
+Limitação: **inspeção visual ainda não realizada** (headless não renderiza janela).
+
+### F. Git (Etapa 10)
+
+- Índice preparado (`git add -A` respeitando `.gitignore`); **commit NÃO criado** — aguarda aprovação visual do criador + autorização explícita (D-008).

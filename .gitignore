@@ -1,0 +1,20 @@
+# Cache do editor Godot (regenerado localmente)
+.godot/
+
+# Binários e pacotes de exportação
+exports/
+*.exe
+*.x86_64
+*.app
+*.pck
+
+# Arquivos temporários e do sistema
+*.tmp
+*~
+~$*
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Logs
+*.log

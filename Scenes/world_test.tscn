@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://bme2isrblupd3"]
+
+[ext_resource type="PackedScene" uid="uid://b30hetyqa54fi" path="res://Scenes/Player.tscn" id="1_n2e6a"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_4qj23"]
+sky_top_color = Color(0.0627451, 0.12156863, 0.57254905, 1)
+
+[sub_resource type="Sky" id="Sky_n2e6a"]
+sky_material = SubResource("ProceduralSkyMaterial_4qj23")
+
+[sub_resource type="Environment" id="Environment_monir"]
+background_mode = 2
+sky = SubResource("Sky_n2e6a")
+tonemap_mode = 2
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_n2e6a"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_4qj23"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_n2e6a"]
+
+[node name="World-Test" type="Node3D" unique_id=85644448]
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=882536559]
+transform = Transform3D(1, 0, 0, 0, 0.90463376, 0.42618987, 0, -0.42618987, 0.90463376, 0, 3.2734303, 6.4941125)
+light_color = Color(0.94509804, 0.6117647, 0.13333334, 1)
+light_energy = 0.683
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1647558888]
+environment = SubResource("Environment_monir")
+
+[node name="Player" parent="." unique_id=1505394299 instance=ExtResource("1_n2e6a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=490762984]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.013566017, 0)
+collision_mask = 2
+physics_material_override = SubResource("PhysicsMaterial_n2e6a")
+
+[node name="chao" type="MeshInstance3D" parent="StaticBody3D" unique_id=1313284849]
+transform = Transform3D(2.90792, 0, 0, 0, 1, 0, 0, 0, 2.8306007, 0, 0, 0)
+mesh = SubResource("PlaneMesh_4qj23")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1677348442]
+transform = Transform3D(5.5500875, 0, 0, 0, 0.0444988, 0, 0, 0, 5.6324344, 0, 0, 0)
+shape = SubResource("BoxShape3D_n2e6a")
