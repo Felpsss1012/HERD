@@ -25,6 +25,9 @@
 | D-019 | Locomoção com corrida, agachamento e esquiva; prioridade esquiva > agachamento > corrida > caminhada > idle | `CONFIRMADO` (TAREFA 003) | Valores atuais do protótipo: 4,0 / 6,8 / 2,0 u/s. Validada por testes automatizados e manualmente. Sujeita a balanceamento. |
 | D-020 | `sprint` e `crouch` vinculadas apenas à tecla física (Shift/Ctrl), sem exigir o próprio modificador no evento | `CONFIRMADO` (TAREFA 003.2) | No Windows, o evento da tecla Shift/Ctrl não carrega o próprio flag; exigi-lo impedia a ativação. Correção comprovada pela engine e validada manualmente (antes/depois das direcionais). |
 | D-021 | Painel de diagnóstico F3 permanente de desenvolvimento, somente leitura, oculto por padrão e restrito a builds de depuração | `CONFIRMADO` (TAREFA 003.2) | Ferramenta de investigação de input/locomoção; não interfere no gameplay e não deve ser confundida com scripts temporários de teste. |
+| D-028 | RTK mantido como integração local de economia de tokens no OpenCode | `CONFIRMADO` (TAREFA 006/006.1) | Plugin local `~/.config/opencode/plugins/rtk.ts` + binário RTK 1.3.0; hook/rewrite comprovado em teste não destrutivo. Economia histórica observada: 17,3% nos comandos contabilizados pelo RTK (`rtk gain`), **não** garantia de economia total/sessão. |
+| D-029 | Roteamento automático do `opencode-free-model-router` desabilitado no projeto HERD (`.opencode/free-model-router.json`, `mode: "off"`) | `CONFIRMADO` (TAREFA 006.1) | Mecanismo suportado pelo plugin (config de projeto lida por sessão; `mode` permanece no escopo do projeto; global não sobrescreve `mode`). Reduz risco de comportamento automático inesperado. **Não** impede seleção manual de modelo pago no OpenCode nem cobre outros caminhos fora do plugin. |
+| D-030 | Política operacional provisória: seleção manual apenas de modelos gratuitos aprovados; sem fallback pago sem autorização | `CONFIRMADO` (TAREFA 006.1) | Fail-closed operacional: ao atingir limite/indisponibilidade de modelo gratuito aprovado, trocar manualmente para outro aprovado ou interromper. Modelos externos/`stored` não são considerados gratuitos sem verificação de preço/condição. |
 
 ## Decisões LOC — Locomoção (aprovadas)
 
@@ -47,7 +50,7 @@
 | Meta de 30 FPS estáveis em hardware modesto | `CONFIRMADO` | D-010 |
 | Desenvolvimento incremental com validação antes de avançar | `CONFIRMADO` | `AGENTS.md` |
 | Utilização exclusiva de modelos gratuitos | `CONFIRMADO` | Instrução do criador (PROMPT 004) |
-| OpenSpec obrigatório para alterações complexas **após a inicialização** | `CONFIRMADO` — ainda **não inicializado** | `04_ROADMAP.md` |
+| OpenSpec obrigatório para alterações complexas | `CONFIRMADO` — inicializado (v2.3.0, `spec-driven`, TAREFA 005) | `04_ROADMAP.md`, `openspec/` |
 
 ## Decisões que NÃO foram tomadas (por regra)
 

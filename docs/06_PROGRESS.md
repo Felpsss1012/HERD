@@ -245,4 +245,20 @@ Aprovados: caminhada; ativação de Shift antes e depois de WASD; agachamento; a
 - Nenhum script de gameplay, cena, recurso artístico ou configuração global foi alterado. Nenhuma proposta fictícia criada.
 - Verificações: `openspec doctor` exit 0; `openspec list` e `openspec list --specs` sem itens; YAML do config validado; `git diff --check` limpo.
 - Skills disponíveis: `openspec`, `openspec-propose`, `openspec-explore`, `openspec-apply-change`, `openspec-update-change`, `openspec-sync-specs`, `openspec-archive-change`. `openspec-verify-change` **não instalada** (perfil `core`).
-- Estado do Git: HEAD `1d13af8` sincronizado com `origin/main`; arquivos do OpenSpec **não commitados** (aguardam autorização).
+- Commit/publicação: `07ce461` (`chore: initialize OpenSpec development workflow`) — push confirmado em `origin/main`.
+
+## TAREFA 006 — Diagnóstico do RTK e do roteamento gratuito — `CONFIRMADO` (investigativa, 05/12/2026)
+
+- Diagnóstico somente leitura (sem alterações de código/config/global). Ferramentas: OpenCode `v2.4.5`, RTK `1.3.0`, Ollama `0.40.19`, OpenSpec `2.3.0`.
+- OpenCode: 9 integrações `stored` (GitHub Copilot, Google, Groq, Nvidia, Ollama Cloud, OpenAI, OpenCode Personal, OpenRouter, Vercel AI Gateway). Modelos `ollama/*` locais também visíveis.
+- Causa provável/comprovada do fallback não alternar para outros provedores: `opencode-free-model-router` (plugin local global) suporta apenas `opencode` (Zen) e `opencode-go`; não roteia Groq/Nvidia/OpenRouter/GitHub Copilot/Google/Ollama. Failover 429/rate-limit/quota existe, mas só dentro da cadeia Zen/Go.
+- RTK: integrado ao OpenCode via plugin local (`~/.config/opencode/plugins/rtk.ts`) + hook `rtk hook opencode` (rewrite comprovado em teste não destrutivo). Economia histórica observada: 17,3% (`rtk gain`), sem garantia de economia total.
+- Ollama local disponível com 7 modelos pequenos; adequação para agentes/tool-calling não comprovada nesta sessão.
+
+## TAREFA 006.1 — Configuração segura das ferramentas (projeto HERD) — `CONFIRMADO` (05/12/2026)
+
+- Configuração de projeto criada: `.opencode/free-model-router.json` com `{"mode":"off"}` (mecanismo suportado pelo plugin; escopo de projeto). Objetivo: desabilitar roteamento automático do plugin no HERD.
+- Precedência (evidência no código do plugin): política do projeto lida por sessão; `mode` permanece no escopo do projeto (global não sobrescreve `mode`); session mode `/free on|off|auto` é estado em memória. `OPENCODE_FREE_ROUTER_GLOBAL_CONFIG` pode alterar caminho do config global (não usado).
+- Nenhuma configuração global, plugin ou autenticação foi alterada. Nenhum modelo baixado. Nenhuma inferência paga executada.
+- Política operacional (provisória): seleção manual apenas de modelos gratuitos aprovados; ao atingir limite, trocar manualmente para outro aprovado ou interromper; sem fallback pago sem autorização.
+- Limitação: `mode: "off"` no plugin **não** impede seleção manual de modelo pago no OpenCode nem cobre modelos auxiliares/subagentes/caminhos fora do plugin. Segurança financeira absoluta não é tecnicamente garantida por esta configuração.

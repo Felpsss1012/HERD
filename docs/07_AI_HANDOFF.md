@@ -6,12 +6,11 @@
 ## 1. Estado atual
 
 - Engine: **Godot 4.6.2** (projeto exige 4.6). Executável: `C:\Users\felip\OneDrive\Área de Trabalho\Godot_v4.6.2-stable_win64.exe` (fora do PATH).
-- Renderizador Forward+, física Jolt, driver `d3d12` no Windows. Nenhuma alteração de renderizador nas TAREFAS 003–004.
+- Renderizador Forward+, física Jolt, driver `d3d12` no Windows. Nenhuma alteração de renderizador nas TAREFAS 003–006.1.
 - **Locomoção concluída e validada**: caminhada, corrida, agachamento, esquiva, máquina de estados, oito orientações visuais e cooldown.
 - **Sem salto**. Sem combate, furtividade, inventário, NPCs, inimigos ou transformação de realidade.
-- **OpenSpec inicializado** em 05/12/2026 (v2.3.0, schema `spec-driven`, skills em `.agents/skills/`); obrigatório para alterações complexas.
-- **TAREFA 004** commitada e publicada: `1d13af8` (local e `origin/main`).
-- **TAREFA 005 (05/12/2026)** — OpenSpec inicializado e configurado; arquivos ainda **não commitados**.
+- **OpenSpec**: inicializado e versionado (v2.3.0, schema `spec-driven`, skills em `.agents/skills/`, config em `openspec/config.yaml`).
+- **Git**: `main` sincronizado com `origin/main` em `07ce461` (`chore: initialize OpenSpec development workflow`).
 
 ## 2. Arquitetura essencial
 
@@ -46,9 +45,18 @@
 - Prioridade de estado: esquiva > agachamento > corrida > caminhada > idle.
 - Esquiva sem invulnerabilidade (LOC-003); estado `DODGE` permanece durante a recuperação (sem `RECOVERY` separado).
 - Tentativas durante ativo/recuperação/cooldown são ignoradas; segurar Espaço não repete a esquiva.
-- `sprint`/`crouch` são vinculadas apenas à tecla física (sem exigir o próprio modificador no evento) — correção da TAREFA 003.2, necessária no Windows.
 
-## 4. Validação
+## 4. Ferramentas e política de modelos (TAREFA 006/006.1)
+
+- **OpenCode**: v2.4.5. Plugins globais detectados: `opencode-free-model-router` e `rtk` (não modificados).
+- **RTK**: v1.3.0 integrado ao OpenCode por plugin local (`~/.config/opencode/plugins/rtk.ts`); hook `rtk hook opencode` comprovado em teste não destrutivo. Economia histórica observada: **17,3%** nos comandos contabilizados (`rtk gain`) — **não** é garantia de economia total.
+- **Free Model Router**: suporta apenas `opencode` (Zen) e `opencode-go`; não roteia outros provedores. Config de projeto criada: `.opencode/free-model-router.json` = `{"mode":"off"}` (desabilita roteamento automático do plugin no HERD). Precedência (código do plugin): projeto define `mode`; global não sobrescreve `mode`; `/free on|off|auto` é estado de sessão em memória.
+- **Política operacional (provisória, fail-closed)**: seleção manual apenas de modelos gratuitos aprovados. Ao atingir limite, trocar manualmente para outro aprovado ou interromper. **Sem fallback pago sem autorização.** Modelos `stored`/externos não são considerados gratuitos sem verificação de preço/condição.
+- **Modelos aprovados para seleção manual (provisórios)**: `opencode/deepseek-v4.1-flash-free`, `opencode/iceman-free`. Outros modelos free OpenCode: candidatos condicionais (verificar gratuidade/limites/ZDR antes de uso automático).
+- **Ollama local**: v0.40.19 disponível (7 modelos pequenos instalados; `ollama/*` visíveis no OpenCode). Candidatos apenas para tarefas leves; adequação para agentes/tool-calling **não comprovada**. Não baixar modelos.
+- **Risco residual**: `mode: off` no plugin não impede seleção manual de modelo pago no OpenCode nem cobre modelos auxiliares/subagentes/caminhos fora do plugin. Segurança financeira absoluta não é garantida tecnicamente.
+
+## 5. Validação
 
 ```powershell
 $godot = "C:\Users\felip\OneDrive\Área de Trabalho\Godot_v4.6.2-stable_win64.exe"
@@ -59,43 +67,35 @@ $godot = "C:\Users\felip\OneDrive\Área de Trabalho\Godot_v4.6.2-stable_win64.ex
 & $godot --headless --path . --quit-after 90
 ```
 
-- Fundação: **28 OK**, exit 0.
-- Protótipo: **42 OK**, exit 0.
-- Locomoção: **167 OK**, exit 0.
-- **Total: 237 verificações**, sem falhas.
-- Importação, parse dos scripts e carregamento da cena principal: exit 0.
-- Validação manual do criador aprovada (locomoção, input antes/depois das direcionais, prioridade, cooldown, F3, oito orientações). **Velocidade exata da corrida não foi medida manualmente** — apenas por teste automatizado.
+- Fundação: **28 OK**, exit 0. Protótipo: **42 OK**. Locomoção: **167 OK**. **Total: 237**.
+- Validação manual do criador aprovada (locomoção, cooldown, F3, oito orientações). **Velocidade exata da corrida não medida manualmente**.
 
-## 5. Estado do Git
+## 6. Estado do Git
 
-- Branch `main`; HEAD `1d13af8`; `origin/main` em `1d13af8` (sincronizado).
+- Branch `main`; HEAD `07ce461`; `origin/main` em `07ce461` (sincronizado).
 - Remoto: `https://github.com/Felpsss1012/HERD.git`.
-- **Novos arquivos não commitados** (TAREFA 005): `openspec/` (`config.yaml`, `specs/.gitkeep`, `changes/archive/.gitkeep`) e `.agents/skills/` (7 skills + `.openspec-target`).
-- **Não versionar** (regras no `.gitignore`): `test_output.txt`, `tests/debug_test*.gd`, `tests/debug_test*.gd.uid`, `sprites.md` — preservados no disco.
+- Working tree pode conter alterações locais da TAREFA 006.1 (docs + `.opencode/free-model-router.json`) **não commitadas**.
+- **Não versionar** (regras no `.gitignore`): `test_output.txt`, `tests/debug_test*.gd`, `tests/debug_test*.gd.uid`, `sprites.md`.
 
-## 6. Pendências
+## 7. Pendências
 
-1. Autorizar e executar o commit dos arquivos do OpenSpec (TAREFA 005).
-2. LOC-001 — esquiva somente no chão (via OpenSpec).
-3. LOC-002 — redução física de altura do colisor ao agachar (via OpenSpec).
-4. Refinar o estado `DODGE` durante a recuperação (avaliar `RECOVERY`).
-5. Avaliar a distância efetiva da esquiva (desaceleração prolonga o deslocamento total).
-6. Consolidar integralmente o Game Design v1.1 (tarefa específica; `01_GAME_DESIGN.md` contém o pacote de contextualização).
-7. Validar desempenho gráfico (meta 30 FPS), exportação Windows/Linux e execução em Linux.
-8. Verificar integração RTK e política de modelos gratuitos.
+1. Revisar/commitar alterações da TAREFA 006.1 (somente após autorização).
+2. **006.2** — Consolidar integralmente o Game Design v1.1 (tarefa específica; preservar).
+3. **LOC-001** — esquiva somente no chão (via OpenSpec).
+4. **LOC-002** — redução física de altura do colisor ao agachar (via OpenSpec).
+5. **008.1** — Padronização artística e integração dos sprites (arte final humana; preservar).
+6. Refinar o estado `DODGE` durante a recuperação (avaliar `RECOVERY`).
+7. Avaliar a distância efetiva da esquiva.
+8. Validar desempenho gráfico (meta 30 FPS), exportação Windows/Linux e execução em Linux.
 
-## 7. Convenções e cuidados
+## 8. Convenções e cuidados
 
-- Responder em português brasileiro; seguir `AGENTS.md` (análise → implementação → validação).
+- Responder em português brasileiro; seguir `AGENTS.md`.
 - Alterações complexas passam pelo OpenSpec: `openspec-propose` → revisão humana → `openspec-apply-change` → validação → `openspec-archive-change`.
-- `AGENTS.md` atual é genérico e **compatível** com o projeto; não reescrever sem necessidade/autorização.
-- Status: `CONFIRMADO` / `PROPOSTO` / `PENDENTE`. Não inventar decisões de game design.
-- Pastas raízes com maiúscula (`Assets/`, `Scenes/`, `Scripts/`) — não criar duplicatas minúsculas (D-004).
-- Não commitar/push sem autorização; não executar operações destrutivas.
-- O painel F3 é ferramenta permanente de desenvolvimento (build de depuração), não um script temporário.
-- OneDrive: cache `.godot/` pode gerar conflitos de sincronização.
-- `world_test.tscn` usa `StaticBody3D.collision_mask = 2` e player em `collision_layer = 2` — arranjo pré-existente.
+- Não inventar decisões de game design. Não commitar/push sem autorização. Não executar operações destrutivas.
+- Não usar `git add .`. Não versionar credenciais/tokens/caches.
+- `world_test.tscn`: `StaticBody3D.collision_mask = 2` e player em `collision_layer = 2` — arranjo pré-existente.
 
-## 8. Próxima ação recomendada
+## 9. Próxima ação recomendada
 
-Após autorização do criador: revisar e commitar os arquivos do OpenSpec (TAREFA 005). Em seguida, iniciar LOC-001 como proposta OpenSpec (proposta → aprovação → implementação → validação → arquivamento).
+Após autorização do criador: revisar e commitar as alterações da TAREFA 006.1 (`.opencode/free-model-router.json` + docs atualizados). Em seguida, priorizar **006.2** (consolidação do Game Design v1.1) ou iniciar **LOC-001** via OpenSpec, conforme decisão do criador.
