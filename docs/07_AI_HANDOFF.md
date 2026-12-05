@@ -1,101 +1,48 @@
-# 07 — Handoff para o próximo agente (AI HANDOFF)
+# 07 — Handoff (AI HANDOFF)
 
-> **Legenda de status:** `CONFIRMADO` · `PROPOSTO` · `PENDENTE`.
-> Documento compacto para iniciar uma nova sessão sem repetir diagnósticos anteriores.
+> **Status:** `CONFIRMADO` / `PENDENTE` conforme indicado. Compacto para iniciar nova sessão sem reauditar.
 
-## 1. Estado atual
+## Estado técnico
+- Engine: Godot 4.6.2 (projeto 4.6). Executável: `C:\Users\felip\OneDrive\Área de Trabalho\Godot_v4.6.2-stable_win64.exe` (fora do PATH).
+- Render: Forward+ / Jolt / `d3d12` (Windows). Vulkan Linux `PENDENTE` validação.
+- Cena principal: `res://Scenes/core/main.tscn` → `WorldTest` (`world_test.tscn`) → `Player` (`Player.tscn`) → `CharacterBody3D` + `AnimatedSprite3D` + `Camera3D`.
+- Posição canônica: `WorldTest/Player/CharacterBody3D` (D-016). Raiz `Player` = agrupador/spawn.
+- Câmera ativa: `Scripts/follow_camera.gd` (dist 7, pitch 35°, yaw 0). `OverviewCamera` inativa (reserva).
+- Scripts-chave: `Scripts/player.gd`, `Scripts/player_visual.gd`, `Scripts/follow_camera.gd`, `Scripts/debug/debug_overlay.gd` (F3).
+- Locomoção `IMPLEMENTADO` (237 checks): WALK/RUN/CROUCH/DODGE, 8 orientações, cooldown 1,5 s, sem salto. LOC-001/LOC-002 pendentes.
 
-- Engine: **Godot 4.6.2** (projeto exige 4.6). Executável: `C:\Users\felip\OneDrive\Área de Trabalho\Godot_v4.6.2-stable_win64.exe` (fora do PATH).
-- Renderizador Forward+, física Jolt, driver `d3d12` no Windows. Nenhuma alteração de renderizador nas TAREFAS 003–006.1.
-- **Locomoção concluída e validada**: caminhada, corrida, agachamento, esquiva, máquina de estados, oito orientações visuais e cooldown.
-- **Sem salto**. Sem combate, furtividade, inventário, NPCs, inimigos ou transformação de realidade.
-- **OpenSpec**: inicializado e versionado (v2.3.0, schema `spec-driven`, skills em `.agents/skills/`, config em `openspec/config.yaml`).
-- **Git**: `main` sincronizado com `origin/main` em `07ce461` (`chore: initialize OpenSpec development workflow`).
+## Ferramentas e política (obrigatória)
+- OpenCode v2.4.5; OpenSpec v2.3.0 (`spec-driven`); RTK 1.3.0 integrado (hook comprovado; ganho histórico 17,3%, não garantia total).
+- Router do projeto: `.opencode/free-model-router.json` = `{"mode":"off"}` (D-029). Limitação: não bloqueia seleção manual de modelo pago nem caminhos fora do plugin.
+- **Política fail-closed:** usar apenas modelos gratuitos aprovados; ao limite/indisponibilidade, trocar manualmente para outro aprovado ou interromper. **Sem fallback pago sem autorização.**
+- Modelos aprovados (provisórios): `opencode/deepseek-v4.1-flash-free`, `opencode/iceman-free`. Outros/`stored`/Ollama: só com verificação de gratuidade/adequação.
 
-## 2. Arquitetura essencial
+## Git / base
+- `main` sincronizado com `origin/main` em `c8c63f9` (`chore: configure manual free model selection and document tooling`).
+- Working tree: 12 docs da TAREFA 006.2/006.2.2 (8 modificados + 4 novos) pendentes de commit/push autorizado.
+- Não versionar: `test_output.txt`, `tests/debug_test*.gd*`, `sprites.md` (ver `.gitignore`).
 
-- Cena principal: `res://Scenes/core/main.tscn`
-  → `WorldTest` (`Scenes/world_test.tscn`) → `Player` (`Scenes/Player.tscn`) → `CharacterBody3D` + `AnimatedSprite3D` + `Camera3D`.
-- **Posição canônica do protagonista: `WorldTest/Player/CharacterBody3D`** (D-016). A raiz `Player` (`Node3D`) é apenas agrupador/spawn e não acompanha o corpo.
-- Câmera ativa única: `WorldTest/Player/Camera3D` (`Scripts/follow_camera.gd`, distância 7, pitch 35°, yaw 0, suavização 12). `OverviewCamera` permanece inativa.
-- Scripts: `Scripts/player.gd` (movimento/estado), `Scripts/player_visual.gd` (8 direções), `Scripts/follow_camera.gd`, `Scripts/debug/debug_overlay.gd` (painel F3).
+## Estado de implementação
+- Implementado: fundação, protótipo 2.5D, locomoção/8 direções/cooldown/F3, OpenSpec, RTK+router config projeto, consolidação GDD v1.1 (docs).
+- Não implementado: LOC-001/LOC-002, interação, furtividade, transformação regional, combate ambiental, salvamento/checkpoints, diálogos/moralidade, inventário/progressão, capítulos jogáveis.
 
-## 3. Controles e valores atuais
+## Restrições fundamentais
+- Arte final humana; IA só referência/programação. Sem salto. Sem arte final por IA.
+- Não inventar decisões de design. Não commitar/push sem autorização (esta tarefa autoriza push final após validações).
+- Não alterar gameplay/cenas/assets/testes nesta tarefa documental.
 
-| Entrada | Ação |
-|---|---|
-| WASD / setas | Movimentação relativa à câmera (8 direções) |
-| Shift | Corrida |
-| Ctrl | Agachamento |
-| Espaço | Esquiva |
-| F3 | Painel de diagnóstico (não é ação do `InputMap`) |
-| E | `interact` reservada, sem design |
+## Pendências imediatas
+1. Validar e commitar/pushar os 12 docs da consolidação (esta tarefa).
+2. **TAREFA 007 (próxima):** Conclusão da locomoção via OpenSpec, começando por **LOC-001** (esquiva somente no chão), depois LOC-002.
+3. TAREFA 008: validação gráfica/desempenho + exportação/validação Windows/Linux.
+4. TAREFA 008.1: padronização artística e atualização dos sprites do protagonista.
 
-| Parâmetro | Valor |
-|---|---:|
-| Caminhada | 4,0 u/s |
-| Corrida | 6,8 u/s |
-| Agachamento | 2,0 u/s |
-| Esquiva — distância nominal | 3,0 unidades |
-| Esquiva — fase ativa | 0,35 s |
-| Esquiva — recuperação | 0,20 s |
-| Esquiva — cooldown (inclui recuperação) | 1,5 s |
-| Intervalo total entre esquivas | ≈ 1,85 s |
+## Limitação da fonte (registrar)
+- Consolidação usou `docs/01_GAME_DESIGN.md` do commit `c8c63f9` como fonte histórica disponível no repositório. O pacote externo integral não foi consultado diretamente; não declarar equivalência absoluta com documentos externos não comparados.
 
-- Prioridade de estado: esquiva > agachamento > corrida > caminhada > idle.
-- Esquiva sem invulnerabilidade (LOC-003); estado `DODGE` permanece durante a recuperação (sem `RECOVERY` separado).
-- Tentativas durante ativo/recuperação/cooldown são ignoradas; segurar Espaço não repete a esquiva.
-
-## 4. Ferramentas e política de modelos (TAREFA 006/006.1)
-
-- **OpenCode**: v2.4.5. Plugins globais detectados: `opencode-free-model-router` e `rtk` (não modificados).
-- **RTK**: v1.3.0 integrado ao OpenCode por plugin local (`~/.config/opencode/plugins/rtk.ts`); hook `rtk hook opencode` comprovado em teste não destrutivo. Economia histórica observada: **17,3%** nos comandos contabilizados (`rtk gain`) — **não** é garantia de economia total.
-- **Free Model Router**: suporta apenas `opencode` (Zen) e `opencode-go`; não roteia outros provedores. Config de projeto criada: `.opencode/free-model-router.json` = `{"mode":"off"}` (desabilita roteamento automático do plugin no HERD). Precedência (código do plugin): projeto define `mode`; global não sobrescreve `mode`; `/free on|off|auto` é estado de sessão em memória.
-- **Política operacional (provisória, fail-closed)**: seleção manual apenas de modelos gratuitos aprovados. Ao atingir limite, trocar manualmente para outro aprovado ou interromper. **Sem fallback pago sem autorização.** Modelos `stored`/externos não são considerados gratuitos sem verificação de preço/condição.
-- **Modelos aprovados para seleção manual (provisórios)**: `opencode/deepseek-v4.1-flash-free`, `opencode/iceman-free`. Outros modelos free OpenCode: candidatos condicionais (verificar gratuidade/limites/ZDR antes de uso automático).
-- **Ollama local**: v0.40.19 disponível (7 modelos pequenos instalados; `ollama/*` visíveis no OpenCode). Candidatos apenas para tarefas leves; adequação para agentes/tool-calling **não comprovada**. Não baixar modelos.
-- **Risco residual**: `mode: off` no plugin não impede seleção manual de modelo pago no OpenCode nem cobre modelos auxiliares/subagentes/caminhos fora do plugin. Segurança financeira absoluta não é garantida tecnicamente.
-
-## 5. Validação
-
-```powershell
-$godot = "C:\Users\felip\OneDrive\Área de Trabalho\Godot_v4.6.2-stable_win64.exe"
-& $godot --headless --path . --editor --import --quit
-& $godot --headless --path . -s res://tests/validate_foundation.gd
-& $godot --headless --path . -s res://tests/validate_character_prototype.gd
-& $godot --headless --path . -s res://tests/validate_locomotion.gd
-& $godot --headless --path . --quit-after 90
-```
-
-- Fundação: **28 OK**, exit 0. Protótipo: **42 OK**. Locomoção: **167 OK**. **Total: 237**.
-- Validação manual do criador aprovada (locomoção, cooldown, F3, oito orientações). **Velocidade exata da corrida não medida manualmente**.
-
-## 6. Estado do Git
-
-- Branch `main`; HEAD `07ce461`; `origin/main` em `07ce461` (sincronizado).
-- Remoto: `https://github.com/Felpsss1012/HERD.git`.
-- Working tree pode conter alterações locais da TAREFA 006.1 (docs + `.opencode/free-model-router.json`) **não commitadas**.
-- **Não versionar** (regras no `.gitignore`): `test_output.txt`, `tests/debug_test*.gd`, `tests/debug_test*.gd.uid`, `sprites.md`.
-
-## 7. Pendências
-
-1. Revisar/commitar alterações da TAREFA 006.1 (somente após autorização).
-2. **006.2** — Consolidar integralmente o Game Design v1.1 (tarefa específica; preservar).
-3. **LOC-001** — esquiva somente no chão (via OpenSpec).
-4. **LOC-002** — redução física de altura do colisor ao agachar (via OpenSpec).
-5. **008.1** — Padronização artística e integração dos sprites (arte final humana; preservar).
-6. Refinar o estado `DODGE` durante a recuperação (avaliar `RECOVERY`).
-7. Avaliar a distância efetiva da esquiva.
-8. Validar desempenho gráfico (meta 30 FPS), exportação Windows/Linux e execução em Linux.
-
-## 8. Convenções e cuidados
-
-- Responder em português brasileiro; seguir `AGENTS.md`.
-- Alterações complexas passam pelo OpenSpec: `openspec-propose` → revisão humana → `openspec-apply-change` → validação → `openspec-archive-change`.
-- Não inventar decisões de game design. Não commitar/push sem autorização. Não executar operações destrutivas.
-- Não usar `git add .`. Não versionar credenciais/tokens/caches.
-- `world_test.tscn`: `StaticBody3D.collision_mask = 2` e player em `collision_layer = 2` — arranjo pré-existente.
-
-## 9. Próxima ação recomendada
-
-Após autorização do criador: revisar e commitar as alterações da TAREFA 006.1 (`.opencode/free-model-router.json` + docs atualizados). Em seguida, priorizar **006.2** (consolidação do Game Design v1.1) ou iniciar **LOC-001** via OpenSpec, conforme decisão do criador.
+## Referências (consultar sob demanda)
+- Visão/GDD: `docs/00_GAME_VISION.md`, `docs/01_GAME_DESIGN.md`
+- Técnica/sistemas: `docs/02_TECHNICAL_ARCHITECTURE.md`, `docs/03_SYSTEMS.md`
+- Planejamento/decisões/progresso: `docs/04_ROADMAP.md`, `docs/05_DECISIONS.md`, `docs/06_PROGRESS.md`
+- Arte: `docs/08_ART_DIRECTION.md`, `docs/09_SPRITE_CHECKLIST.md`, `docs/10_TILESET_CHECKLIST.md`, `docs/11_COLOR_PALETTES.md`
+- Processo: `AGENTS.md`, `openspec/`

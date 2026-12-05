@@ -2,6 +2,9 @@
 
 > **Legenda de status:** `CONFIRMADO` · `PROPOSTO` · `PENDENTE`.
 > Registro das tarefas executadas e da auditoria correspondente.
+> Atualizado após TAREFA 006.2 (consolidação integral do Game Design).
+
+---
 
 ## TAREFA 001 — Fundação do projeto — `CONFIRMADO` (concluída, com pendências listadas abaixo)
 
@@ -72,11 +75,13 @@ Limitações: **não foi possível validar visualmente** (janela/renderização)
 
 ### Pendências que exigem decisão humana
 
-1. Importar o GDD v1.1 (D-009).
+1. Importar o GDD v1.1 (D-009) — **resolvido na TAREFA 006.2**.
 2. Validar visualmente a câmera inclinada e a geometria de referência na janela do jogo.
-3. Decidir o repasse de câmera para o player (D-006) e o destino da anomalia de escala em `Player/Camera3D`.
-4. Autorizar o primeiro commit (D-008).
-5. Decisões D-004 (caixa das pastas), D-010 (limite de FPS), D-011 (OneDrive).
+3. Decidir o repasse de câmera para o player (D-006) e o destino da anomalia de escala em `Player/Camera3D` — **resolvido na TAREFA 002** (D-015).
+4. Autorizar o primeiro commit (D-008) — **feito na TAREFA 004** (`1d13af8`).
+5. Decisões D-004 (caixa das pastas), D-010 (limite de FPS — resolvido), D-011 (OneDrive).
+
+---
 
 ## TAREFA 002 — GDD + protótipo de personagem 2D em mundo 3D — `CONFIRMADO` (implementação e validação concluídas; validação visual pendente)
 
@@ -114,7 +119,7 @@ Data: 24/11/2026.
 | 6 | Conflito de câmeras | coberto por 4 e 5 | `PASS` — exatamente 1 câmera ativa |
 | 7 | Inputs registrados | coberto por 4 e 5 | `PASS` — `move_*` com eventos (WASD + setas) |
 | 8 | Taxa de quadros | coberto por 5 | `PASS` — velocidade 4.00 em 30 e 120 TPS; distância por tempo igual dentro da tolerância |
-| 9 | Transformação da câmera | coberto por 5 | `PASS` — base global ortonal na execução |
+| 9 | Transformação da câmera | coberto por 5 | `PASS` — base global ortonormal na execução |
 | 10 | Colisões/diagonal/orientação | coberto por 5 | `PASS` — parede x=2.45, obstáculo z=1.15, diagonal 4.00, 4 orientações corretas |
 
 Limitações da validação:
@@ -127,9 +132,11 @@ Limitações da validação:
 
 1. **Validação visual na janela do jogo** (etapa manual não executável aqui): enquadramento da câmera, legibilidade do sprite nas 4 direções, paredes/obstáculos visíveis.
 2. ~~Remover `tests/_visual_probe_temp.gd` após o teste visual.~~ → resolvido na TAREFA 002.1 (D-017).
-3. GDD v1.1 ausente (D-009) — `01_GAME_DESIGN.md` aguarda importação.
-4. Autorizar o primeiro commit (D-008) — Git segue **sem commits**.
-5. Decisões abertas: D-004, D-010 (resolvido na TAREFA 002.1), D-011.
+3. GDD v1.1 ausente (D-009) — **resolvido na TAREFA 006.2**.
+4. Autorizar o primeiro commit (D-008) — **feito na TAREFA 004** (`1d13af8`).
+5. Decisões abertas: D-004, D-011.
+
+---
 
 ## TAREFA 002.1 — Consolidação do projeto — `CONFIRMADO` (validação automatizada aprovada; commit aguarda aprovação visual)
 
@@ -156,7 +163,7 @@ Data: 24/11/2026.
 
 ### D. GDD e limpeza (Etapas 4, 5, 8)
 
-- `docs/GAME_DESIGN_V1.1_SOURCE.md` (busca `**/GAME_DESIGN*`): **não encontrado** → pendência D-009 mantida; `01_GAME_DESIGN.md` inalterado.
+- `docs/GAME_DESIGN_V1.1_SOURCE.md` (busca `**/GAME_DESIGN*`): **não encontrado** → pendência D-009 mantida até TAREFA 006.2.
 - `tests/_visual_probe_temp.gd` + `.uid` **removidos** (temporário, sem dependentes, sem funcionalidade necessária — D-017).
 - `.gitignore` revisado: cobre `.godot/`, `exports/`, binários, temporários e `*.log`.
 - Auditoria de repositório: nenhum arquivo temporário órfão; **maior arquivo = 19,4 KB** (`validate_character_prototype.gd`); nenhum padrão de credencial/token encontrado.
@@ -178,6 +185,8 @@ Limitação: **inspeção visual ainda não realizada** (headless não renderiza
 
 - Índice preparado (`git add -A` respeitando `.gitignore`); **commit NÃO criado** — aguarda aprovação visual do criador + autorização explícita (D-008).
 
+---
+
 ## TAREFA 003 — Locomoção (corrida, agachamento, esquiva) — `CONFIRMADO` (registro em 05/12/2026)
 
 - **Controlador** (`Scripts/player.gd`): enum `MovementState` (IDLE, WALK, RUN, CROUCH, DODGE), multiplicadores `run_speed_multiplier` / `crouch_speed_multiplier`, acelerações específicas opcionais, esquiva com direção, timers de fase ativa e recuperação, prioridade agachamento > corrida.
@@ -185,12 +194,16 @@ Limitação: **inspeção visual ainda não realizada** (headless não renderiza
 - **Sem salto**: nenhuma ação `jump`; gravidade apenas mantém o corpo no chão.
 - Validação: `tests/validate_locomotion.gd` (criado e ampliado) + validação manual do criador.
 
+---
+
 ## TAREFA 003.1 — Oito orientações visuais — `CONFIRMADO` (registro em 05/12/2026)
 
 - `Scripts/player_visual.gd`: substituído o mapeamento por eixo dominante (4 direções) por **oito setores angulares de 45°**, com **histerese de 5°** e espelhamento horizontal para `down-left`, `left` e `up-left`.
 - Corrigida a alternância involuntária entre cardinais em movimentos diagonais.
 - Testes adicionados: mapeamento cardinal/diagonal, espelhamento, transições intencionais, estabilidade em múltiplos passos, histerese, diagonais em RUN/CROUCH/DODGE, preservação da direção ao parar e ausência de reinício indevido da animação.
 - Validação manual das oito orientações: **aprovada** pelo criador.
+
+---
 
 ## TAREFA 003.2 — Input, painel F3 e cooldown — `CONFIRMADO` (registro em 05/12/2026)
 
@@ -214,27 +227,29 @@ Aprovados: caminhada; ativação de Shift antes e depois de WASD; agachamento; a
 
 **Não medido manualmente**: a velocidade exata da corrida (validada apenas por teste automatizado). O funcionamento geral foi considerado satisfatório pelo criador.
 
+---
+
 ## TAREFA 004 — Consolidação de documentação e preparação do Git — `CONFIRMADO` (05/12/2026)
 
 - Documentos `02`, `03`, `04`, `05`, `06` e `07` atualizados com o estado real do projeto.
-- `00_GAME_VISION.md` e `01_GAME_DESIGN.md` receberam apenas notas de status; o conteúdo de design existente foi preservado. A consolidação integral do Game Design v1.1 continua em tarefa específica.
+- `00_GAME_VISION.md` e `01_GAME_DESIGN.md` receberam apenas notas de status; o conteúdo de design existente foi preservado. A consolidação integral do Game Design v1.1 continua em tarefa específica (**resolvida na TAREFA 006.2**).
 - `.gitignore` recebeu regras específicas para `test_output.txt` e `tests/debug_test*.gd` (e `.uid`), sem ignorar validadores oficiais, o painel F3 ou `*.uid` de forma genérica.
 - Artefatos temporários preservados fisicamente, não versionados.
 - `git diff --check` limpo após remover linha em branco no fim de `Scenes/core/main.tscn`.
-- **Nenhum commit ou push executado** nesta tarefa.
+- **Commit criado e publicado**: `1d13af8` (`feat: consolidate player locomotion and project documentation`).
 
 ### Estado do Git
 
-- Branch `main`; HEAD `e14cfab`; `origin/main` também em `e14cfab`.
-- Alterações não commitadas: `Scenes/core/main.tscn`, `Scripts/player.gd`, `Scripts/player_visual.gd`, `project.godot`, `docs/*`, `.gitignore`.
-- Novos arquivos a versionar: `Scripts/debug/debug_overlay.gd` (+ `.uid`), `tests/validate_locomotion.gd` (+ `.uid`).
-- Próximo commit sugerido: `feat: consolidate player locomotion and project documentation` — aguarda autorização explícita.
+- Branch `main`; HEAD `1d13af8`; `origin/main` também em `1d13af8`.
+- Novos arquivos versionados: `Scripts/debug/debug_overlay.gd` (+ `.uid`), `tests/validate_locomotion.gd` (+ `.uid`).
 
 ### Limitações conhecidas
 
 - Headless não valida renderização, enquadramento, legibilidade do pixel art nem desempenho gráfico.
 - Nenhuma execução em Linux até o momento.
 - LOC-001, redução física de altura (LOC-002), refinamento do estado de recuperação e avaliação da distância efetiva da esquiva permanecem pendentes.
+
+---
 
 ## TAREFA 005 — Inicialização do OpenSpec — `CONFIRMADO` (05/12/2026)
 
@@ -247,6 +262,8 @@ Aprovados: caminhada; ativação de Shift antes e depois de WASD; agachamento; a
 - Skills disponíveis: `openspec`, `openspec-propose`, `openspec-explore`, `openspec-apply-change`, `openspec-update-change`, `openspec-sync-specs`, `openspec-archive-change`. `openspec-verify-change` **não instalada** (perfil `core`).
 - Commit/publicação: `07ce461` (`chore: initialize OpenSpec development workflow`) — push confirmado em `origin/main`.
 
+---
+
 ## TAREFA 006 — Diagnóstico do RTK e do roteamento gratuito — `CONFIRMADO` (investigativa, 05/12/2026)
 
 - Diagnóstico somente leitura (sem alterações de código/config/global). Ferramentas: OpenCode `v2.4.5`, RTK `1.3.0`, Ollama `0.40.19`, OpenSpec `2.3.0`.
@@ -255,6 +272,8 @@ Aprovados: caminhada; ativação de Shift antes e depois de WASD; agachamento; a
 - RTK: integrado ao OpenCode via plugin local (`~/.config/opencode/plugins/rtk.ts`) + hook `rtk hook opencode` (rewrite comprovado em teste não destrutivo). Economia histórica observada: 17,3% (`rtk gain`), sem garantia de economia total.
 - Ollama local disponível com 7 modelos pequenos; adequação para agentes/tool-calling não comprovada nesta sessão.
 
+---
+
 ## TAREFA 006.1 — Configuração segura das ferramentas (projeto HERD) — `CONFIRMADO` (05/12/2026)
 
 - Configuração de projeto criada: `.opencode/free-model-router.json` com `{"mode":"off"}` (mecanismo suportado pelo plugin; escopo de projeto). Objetivo: desabilitar roteamento automático do plugin no HERD.
@@ -262,3 +281,70 @@ Aprovados: caminhada; ativação de Shift antes e depois de WASD; agachamento; a
 - Nenhuma configuração global, plugin ou autenticação foi alterada. Nenhum modelo baixado. Nenhuma inferência paga executada.
 - Política operacional (provisória): seleção manual apenas de modelos gratuitos aprovados; ao atingir limite, trocar manualmente para outro aprovado ou interromper; sem fallback pago sem autorização.
 - Limitação: `mode: "off"` no plugin **não** impede seleção manual de modelo pago no OpenCode nem cobre modelos auxiliares/subagentes/caminhos fora do plugin. Segurança financeira absoluta não é tecnicamente garantida por esta configuração.
+
+---
+
+## TAREFA 006.2 — Consolidação integral do Game Design v1.1 — `CONFIRMADO` (05/12/2026)
+
+### Documentos criados
+- `docs/08_ART_DIRECTION.md` — direção visual, identidade, regras de produção, parâmetros pendentes
+- `docs/09_SPRITE_CHECKLIST.md` — checklist detalhado de sprites por personagem/tipo com checkboxes, classificação (obrigatório/candidato/dependente), 8 direções do protagonista (5 desenhadas + 3 espelhadas)
+- `docs/10_TILESET_CHECKLIST.md` — checklist de tilesets, materiais, meshes 3D modulares, biomas, mapas, variações transformadas; diferencia sprites 2D, texturas, meshes, cenas
+- `docs/11_COLOR_PALETTES.md` — paletas por bioma/tema (códigos HEX do `sprites.md`), todas marcadas como `SUGESTÃO` sujeitas a aprovação
+
+### Documentos atualizados
+- `docs/00_GAME_VISION.md` — visão geral consolidada
+- `docs/01_GAME_DESIGN.md` — narrativa e mecânicas confirmadas (substitui pacote de contextualização)
+- `docs/02_TECHNICAL_ARCHITECTURE.md` — arquitetura existente, restrições, decisões, pendências técnicas
+- `docs/03_SYSTEMS.md` — catálogo de sistemas implementados (`IMPLEMENTADO`) e previstos (`PENDENTE_IMPL`) com estados detalhados
+- `docs/04_ROADMAP.md` — tarefas concluídas, próximas candidatas, produção artística, integração sistemas, capítulo jogável
+- `docs/05_DECISIONS.md` — decisões D-001 a D-026, LOC-001 a LOC-004, contradições identificadas, pendências de decisão
+- `docs/06_PROGRESS.md` — este documento (atualizado com TAREFA 006.2)
+- `docs/07_AI_HANDOFF.md` — estado compacto atualizado
+
+### Auditoria de completude
+- Nenhuma decisão confirmada relevante perdida (transferidas do GDD v1.1 para documentos especializados).
+- Nenhuma sugestão promovida indevidamente (checklist artístico = `CANDIDATO`/`DEPENDENTE`).
+- Nenhum estado técnico antigo substituiu estado atual (HEAD `c8c63f9` sincronizado).
+- Nenhuma contradição resolvida silenciosamente (tabela de contradições em `05_DECISIONS.md`).
+- Nenhuma funcionalidade pendente marcada como implementada (estados `IMPLEMENTADO` vs `PENDENTE_IMPL` claros).
+- Checklist artístico preservado (`sprites.md` na raiz mantido como histórico).
+- Paletas preservadas (`11_COLOR_PALETTES.md`).
+- Roadmap atualizado com tarefas de produção artística e integração.
+- Referências entre documentos válidas.
+- UTF-8 válido, sem mojibake.
+- `git diff --check` limpo.
+- `openspec doctor` OK.
+- Nenhuma alteração em gameplay.
+- Nenhuma credencial exposta.
+
+### Commit base
+- HEAD local/remoto: `c8c63f9` (`chore: configure manual free model selection and document tooling`)
+- Working tree limpa após commit da TAREFA 006.1.
+
+---
+
+## Estado Atual da Implementação (resumo)
+
+| Sistema | Estado | Verificações |
+|---|---|---|
+| Fundação (cena, input, recursos) | `IMPLEMENTADO` | 28 |
+| Protótipo personagem 2D/3D | `IMPLEMENTADO` | 42 |
+| Locomoção (8 dir, corrida, agachamento, esquiva, cooldown, F3) | `IMPLEMENTADO` | 167 |
+| **Total validado** | — | **237** |
+| Furtividade | `PENDENTE_IMPL` | — |
+| Combate ambiental | `PENDENTE_IMPL` | — |
+| Transformação regional | `PENDENTE_IMPL` | — |
+| Inventário, salvamento, NPCs, inimigos | `PENDENTE_IMPL` | — |
+| Moralidade, desfechos, chefes | `PENDENTE_IMPL` | — |
+
+---
+
+## Próximas Tarefas Imediatas (ver `04_ROADMAP.md`)
+
+1. **TAREFA 007** — LOC-001 (esquiva somente no chão) via OpenSpec
+2. **TAREFA 008** — LOC-002 (altura física agachamento) via OpenSpec
+3. **TAREFA 008.1** — Padronização artística e integração sprites protagonista
+4. **TAREFA 009** — Refinar estado DODGE durante recuperação
+5. **TAREFA 010** — Avaliar distância efetiva da esquiva
+6. **TAREFA 011–013** — Desempenho gráfico, exportação Windows/Linux, validação Linux
