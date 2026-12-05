@@ -1,0 +1,15 @@
+schema: spec-driven
+
+context: |
+  Projeto HERD: jogo independente de fantasia sombria e terror religioso.
+  Engine Godot 4.6 com GDScript; ambientes 3D com personagens 2D em pixel art.
+  Plataformas: Windows e Linux. Meta: 30 FPS estáveis em hardware modesto
+  (Intel Core i5 11ª geração, 8 GB RAM, GPU Intel integrada).
+  Desenvolvimento incremental; preservar funcionalidades existentes. Sem pulo.
+  Arte final produzida por humanos (IA não gera arte final).
+  Usar exclusivamente modelos e serviços gratuitos.
+  Validar com testes automatizados (headless) e manuais quando necessário;
+  testes headless não comprovam renderização, teclado físico real nem FPS.
+  Fontes de requisitos e decisões: docs/ (00_GAME_VISION a 07_AI_HANDOFF) e AGENTS.md.
+  Não promover itens PENDENTES a requisitos aprovados.
+  Escrever artefatos do OpenSpec em português (pt-BR).

@@ -235,4 +235,14 @@ Aprovados: caminhada; ativação de Shift antes e depois de WASD; agachamento; a
 - Headless não valida renderização, enquadramento, legibilidade do pixel art nem desempenho gráfico.
 - Nenhuma execução em Linux até o momento.
 - LOC-001, redução física de altura (LOC-002), refinamento do estado de recuperação e avaliação da distância efetiva da esquiva permanecem pendentes.
-- OpenSpec ainda não inicializado.
+
+## TAREFA 005 — Inicialização do OpenSpec — `CONFIRMADO` (05/12/2026)
+
+- OpenSpec **2.3.0** inicializado na raiz do repositório com `openspec init --tools opencode --scope project --no-copilot-cloud --no-animation`.
+- Esquema **spec-driven** (único disponível na instalação). Estrutura criada: `openspec/specs/`, `openspec/changes/` e `openspec/changes/archive/`.
+- Integração com OpenCode: 7 skills em `.agents/skills/` (escopo de projeto). `AGENTS.md` preservado sem alterações (hash SHA-256 idêntico antes/depois).
+- `openspec/config.yaml`: `schema: spec-driven` e `context` compacto — Godot 4.6/GDScript, ambientes 3D com personagens 2D, Windows/Linux, 30 FPS, hardware modesto, desenvolvimento incremental, sem salto, arte final humana, modelos gratuitos, testes automatizados e manuais, `docs/` como fonte de requisitos.
+- Nenhum script de gameplay, cena, recurso artístico ou configuração global foi alterado. Nenhuma proposta fictícia criada.
+- Verificações: `openspec doctor` exit 0; `openspec list` e `openspec list --specs` sem itens; YAML do config validado; `git diff --check` limpo.
+- Skills disponíveis: `openspec`, `openspec-propose`, `openspec-explore`, `openspec-apply-change`, `openspec-update-change`, `openspec-sync-specs`, `openspec-archive-change`. `openspec-verify-change` **não instalada** (perfil `core`).
+- Estado do Git: HEAD `1d13af8` sincronizado com `origin/main`; arquivos do OpenSpec **não commitados** (aguardam autorização).

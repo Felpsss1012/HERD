@@ -9,8 +9,9 @@
 - Renderizador Forward+, física Jolt, driver `d3d12` no Windows. Nenhuma alteração de renderizador nas TAREFAS 003–004.
 - **Locomoção concluída e validada**: caminhada, corrida, agachamento, esquiva, máquina de estados, oito orientações visuais e cooldown.
 - **Sem salto**. Sem combate, furtividade, inventário, NPCs, inimigos ou transformação de realidade.
-- **OpenSpec ainda não inicializado** (obrigatório para alterações complexas após a inicialização).
-- Última consolidação: **TAREFA 004 (05/12/2026)** — documentação atualizada, Git preparado, **sem commit/push**.
+- **OpenSpec inicializado** em 05/12/2026 (v2.3.0, schema `spec-driven`, skills em `.agents/skills/`); obrigatório para alterações complexas.
+- **TAREFA 004** commitada e publicada: `1d13af8` (local e `origin/main`).
+- **TAREFA 005 (05/12/2026)** — OpenSpec inicializado e configurado; arquivos ainda **não commitados**.
 
 ## 2. Arquitetura essencial
 
@@ -67,28 +68,26 @@ $godot = "C:\Users\felip\OneDrive\Área de Trabalho\Godot_v4.6.2-stable_win64.ex
 
 ## 5. Estado do Git
 
-- Branch `main`; HEAD `e14cfab` (`TAREFA 001-002.1`); `origin/main` em `e14cfab`.
+- Branch `main`; HEAD `1d13af8`; `origin/main` em `1d13af8` (sincronizado).
 - Remoto: `https://github.com/Felpsss1012/HERD.git`.
-- **Alterações não commitadas** (TAREFA 003–004): `Scenes/core/main.tscn`, `Scripts/player.gd`, `Scripts/player_visual.gd`, `project.godot`, `docs/00..07`, `.gitignore`, `AGENTS.md`.
-- **Novos arquivos a versionar**: `Scripts/debug/debug_overlay.gd` (+ `.uid`), `tests/validate_locomotion.gd` (+ `.uid`).
-- **Não versionar** (regras no `.gitignore`): `test_output.txt`, `tests/debug_test*.gd`, `tests/debug_test*.gd.uid` — preservados no disco.
-- Commit sugerido: `feat: consolidate player locomotion and project documentation`. **Aguardando autorização explícita; nenhum commit/push foi executado.**
+- **Novos arquivos não commitados** (TAREFA 005): `openspec/` (`config.yaml`, `specs/.gitkeep`, `changes/archive/.gitkeep`) e `.agents/skills/` (7 skills + `.openspec-target`).
+- **Não versionar** (regras no `.gitignore`): `test_output.txt`, `tests/debug_test*.gd`, `tests/debug_test*.gd.uid`, `sprites.md` — preservados no disco.
 
 ## 6. Pendências
 
-1. Autorizar e executar o commit (e push, se autorizado).
-2. Inicializar o OpenSpec e migrar o planejamento.
-3. LOC-001 — esquiva somente no chão.
-4. LOC-002 — redução física de altura do colisor ao agachar.
-5. Refinar o estado `DODGE` durante a recuperação (avaliar `RECOVERY`).
-6. Avaliar a distância efetiva da esquiva (desaceleração prolonga o deslocamento total).
-7. Consolidar integralmente o Game Design v1.1 (tarefa específica; `01_GAME_DESIGN.md` contém o pacote de contextualização).
-8. Validar desempenho gráfico (meta 30 FPS), exportação Windows/Linux e execução em Linux.
-9. Verificar integração RTK e política de modelos gratuitos.
+1. Autorizar e executar o commit dos arquivos do OpenSpec (TAREFA 005).
+2. LOC-001 — esquiva somente no chão (via OpenSpec).
+3. LOC-002 — redução física de altura do colisor ao agachar (via OpenSpec).
+4. Refinar o estado `DODGE` durante a recuperação (avaliar `RECOVERY`).
+5. Avaliar a distância efetiva da esquiva (desaceleração prolonga o deslocamento total).
+6. Consolidar integralmente o Game Design v1.1 (tarefa específica; `01_GAME_DESIGN.md` contém o pacote de contextualização).
+7. Validar desempenho gráfico (meta 30 FPS), exportação Windows/Linux e execução em Linux.
+8. Verificar integração RTK e política de modelos gratuitos.
 
 ## 7. Convenções e cuidados
 
 - Responder em português brasileiro; seguir `AGENTS.md` (análise → implementação → validação).
+- Alterações complexas passam pelo OpenSpec: `openspec-propose` → revisão humana → `openspec-apply-change` → validação → `openspec-archive-change`.
 - `AGENTS.md` atual é genérico e **compatível** com o projeto; não reescrever sem necessidade/autorização.
 - Status: `CONFIRMADO` / `PROPOSTO` / `PENDENTE`. Não inventar decisões de game design.
 - Pastas raízes com maiúscula (`Assets/`, `Scenes/`, `Scripts/`) — não criar duplicatas minúsculas (D-004).
@@ -99,4 +98,4 @@ $godot = "C:\Users\felip\OneDrive\Área de Trabalho\Godot_v4.6.2-stable_win64.ex
 
 ## 8. Próxima ação recomendada
 
-Após autorização do criador: criar o commit com os arquivos listados na TAREFA 004, validar o estado do remoto e só então inicializar o OpenSpec.
+Após autorização do criador: revisar e commitar os arquivos do OpenSpec (TAREFA 005). Em seguida, iniciar LOC-001 como proposta OpenSpec (proposta → aprovação → implementação → validação → arquivamento).
