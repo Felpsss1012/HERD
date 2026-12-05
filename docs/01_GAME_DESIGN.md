@@ -4,6 +4,8 @@
 
 ## Situação atual
 
+Este documento contém o pacote de contextualização do Game Design v1.1 recebido do criador. A **consolidação integral** (estrutura prevista ao final deste arquivo) permanece `PENDENTE` e será feita em tarefa específica, sem reconstruir informações por suposição.
+
 # PACOTE DE CONTINUAÇÃO — JOGO GODOT + OPENCODE
 
 **Game Design v1.1 | 22/11/2026 | Estado: contextualização inicial concluída; pré-produção pendente**

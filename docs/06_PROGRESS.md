@@ -177,3 +177,62 @@ Limitação: **inspeção visual ainda não realizada** (headless não renderiza
 ### F. Git (Etapa 10)
 
 - Índice preparado (`git add -A` respeitando `.gitignore`); **commit NÃO criado** — aguarda aprovação visual do criador + autorização explícita (D-008).
+
+## TAREFA 003 — Locomoção (corrida, agachamento, esquiva) — `CONFIRMADO` (registro em 05/12/2026)
+
+- **Controlador** (`Scripts/player.gd`): enum `MovementState` (IDLE, WALK, RUN, CROUCH, DODGE), multiplicadores `run_speed_multiplier` / `crouch_speed_multiplier`, acelerações específicas opcionais, esquiva com direção, timers de fase ativa e recuperação, prioridade agachamento > corrida.
+- **Corrida** (Shift): 6,8 u/s. **Agachamento** (Ctrl): 2,0 u/s. **Caminhada**: 4,0 u/s. **Esquiva** (Espaço): 3,0 unidades nominais, 0,35 s ativos, 0,20 s de recuperação, sem invulnerabilidade.
+- **Sem salto**: nenhuma ação `jump`; gravidade apenas mantém o corpo no chão.
+- Validação: `tests/validate_locomotion.gd` (criado e ampliado) + validação manual do criador.
+
+## TAREFA 003.1 — Oito orientações visuais — `CONFIRMADO` (registro em 05/12/2026)
+
+- `Scripts/player_visual.gd`: substituído o mapeamento por eixo dominante (4 direções) por **oito setores angulares de 45°**, com **histerese de 5°** e espelhamento horizontal para `down-left`, `left` e `up-left`.
+- Corrigida a alternância involuntária entre cardinais em movimentos diagonais.
+- Testes adicionados: mapeamento cardinal/diagonal, espelhamento, transições intencionais, estabilidade em múltiplos passos, histerese, diagonais em RUN/CROUCH/DODGE, preservação da direção ao parar e ausência de reinício indevido da animação.
+- Validação manual das oito orientações: **aprovada** pelo criador.
+
+## TAREFA 003.2 — Input, painel F3 e cooldown — `CONFIRMADO` (registro em 05/12/2026)
+
+- **Causa raiz do defeito de Shift/Ctrl**: `InputEventKey::action_match` (Godot 4.6) exige que o evento pressionado contenha todos os modificadores gravados. No Windows, o evento da própria tecla Shift/Ctrl chega sem o seu modificador; como `sprint`/`crouch` exigiam `shift_pressed`/`ctrl_pressed`, a ação nunca ativava. Corrigido em `project.godot` (vínculo apenas pela tecla física).
+- **Painel F3** (`Scripts/debug/debug_overlay.gd`): oculto por padrão, somente em `OS.is_debug_build()`, atualização a cada 0,2 s, sem capturar mouse/input. Exibe estado, velocidade efetiva/alvo, contato com o chão, Shift/Ctrl/Espaço físicos, ações, disponibilidade e cooldown da esquiva.
+- **Cooldown** (LOC-004): 1,5 s a partir do fim da fase ativa, incluindo a recuperação; tentativas rejeitadas não reiniciam, não estendem e não entram em fila; segurar Espaço não dispara nova esquiva. Intervalo total medido ≈ 1,88 s (esperado ≈ 1,85 s).
+- Testes: +50 verificações de locomoção (117 → 167).
+
+### Validação consolidada
+
+| Validador | Verificações | Exit |
+|---|---:|---:|
+| `tests/validate_foundation.gd` | 28 | 0 |
+| `tests/validate_character_prototype.gd` | 42 | 0 |
+| `tests/validate_locomotion.gd` | 167 | 0 |
+| **Total** | **237** | — |
+
+### Validação manual do criador (registrada)
+
+Aprovados: caminhada; ativação de Shift antes e depois de WASD; agachamento; ativação de Ctrl antes e depois de WASD; prioridade do agachamento; bloqueio de spam de esquiva; bloqueio de esquiva automática ao segurar Espaço; movimentação durante o cooldown; nova esquiva após o cooldown; painel F3; oito orientações visuais.
+
+**Não medido manualmente**: a velocidade exata da corrida (validada apenas por teste automatizado). O funcionamento geral foi considerado satisfatório pelo criador.
+
+## TAREFA 004 — Consolidação de documentação e preparação do Git — `CONFIRMADO` (05/12/2026)
+
+- Documentos `02`, `03`, `04`, `05`, `06` e `07` atualizados com o estado real do projeto.
+- `00_GAME_VISION.md` e `01_GAME_DESIGN.md` receberam apenas notas de status; o conteúdo de design existente foi preservado. A consolidação integral do Game Design v1.1 continua em tarefa específica.
+- `.gitignore` recebeu regras específicas para `test_output.txt` e `tests/debug_test*.gd` (e `.uid`), sem ignorar validadores oficiais, o painel F3 ou `*.uid` de forma genérica.
+- Artefatos temporários preservados fisicamente, não versionados.
+- `git diff --check` limpo após remover linha em branco no fim de `Scenes/core/main.tscn`.
+- **Nenhum commit ou push executado** nesta tarefa.
+
+### Estado do Git
+
+- Branch `main`; HEAD `e14cfab`; `origin/main` também em `e14cfab`.
+- Alterações não commitadas: `Scenes/core/main.tscn`, `Scripts/player.gd`, `Scripts/player_visual.gd`, `project.godot`, `docs/*`, `.gitignore`.
+- Novos arquivos a versionar: `Scripts/debug/debug_overlay.gd` (+ `.uid`), `tests/validate_locomotion.gd` (+ `.uid`).
+- Próximo commit sugerido: `feat: consolidate player locomotion and project documentation` — aguarda autorização explícita.
+
+### Limitações conhecidas
+
+- Headless não valida renderização, enquadramento, legibilidade do pixel art nem desempenho gráfico.
+- Nenhuma execução em Linux até o momento.
+- LOC-001, redução física de altura (LOC-002), refinamento do estado de recuperação e avaliação da distância efetiva da esquiva permanecem pendentes.
+- OpenSpec ainda não inicializado.

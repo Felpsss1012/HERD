@@ -1,52 +1,102 @@
 # 07 — Handoff para o próximo agente (AI HANDOFF)
 
-## Estado atual do projeto
+> **Legenda de status:** `CONFIRMADO` · `PROPOSTO` · `PENDENTE`.
+> Documento compacto para iniciar uma nova sessão sem repetir diagnósticos anteriores.
 
-- Engine: Godot **4.6.2** (projeto exige 4.6). Executável: `C:\Users\felip\OneDrive\Área de Trabalho\Godot_v4.6.2-stable_win64.exe` (não está no PATH).
-- Renderizador Forward+, física Jolt, driver `d3d12` no Windows.
-- TAREFA 002 concluída (implementação + validação headless) e TAREFA 002.1 consolidada (**validação visual pendente** — ver `06_PROGRESS.md`).
-- **Posição canônica do protagonista = `WorldTest/Player/CharacterBody3D`** (D-016): a raiz `Player` (`Node3D`) é só agrupador/spawn e fica parada após o movimento. Não ler posição do jogador na raiz.
-- Cena principal: `res://Scenes/core/main.tscn` → instancia `res://Scenes/world_test.tscn` → instancia `res://Scenes/Player.tscn`.
-- Personagem: `CharacterBody3D` + `Scripts/player.gd` (8 direções, `move_*`, sem salto) e `Scripts/player_visual.gd` (sprite em 4 direções relativas à câmera).
-- Câmera ativa: `WorldTest/Player/Camera3D` (`Scripts/follow_camera.gd`, inclinada e suavizada) — **única ativa**. `OverviewCamera` permanece preservada e inativa (reserva para áreas especiais, D-006).
-- Input: ações `move_left/right/up/down` (WASD + setas) e `interact` (E); `Scripts/player.gd` usa `move_*` desde a TAREFA 002.
-- Git: repositório local inicializado, **índice preparado (51 arquivos staged) e nenhum commit** — aguarda aprovação visual + autorização explícita (D-008). `.gitignore` presente (`.godot/`, binários, temporários, `*.log`).
-- Documentação: `docs/00..07` (02, 03, 05, 06 e 07 atualizados na TAREFA 002). **GDD v1.1 ausente** → decisões de design `PENDENTE` (D-009).
+## 1. Estado atual
 
-## Como validar (sempre executar após mudanças)
+- Engine: **Godot 4.6.2** (projeto exige 4.6). Executável: `C:\Users\felip\OneDrive\Área de Trabalho\Godot_v4.6.2-stable_win64.exe` (fora do PATH).
+- Renderizador Forward+, física Jolt, driver `d3d12` no Windows. Nenhuma alteração de renderizador nas TAREFAS 003–004.
+- **Locomoção concluída e validada**: caminhada, corrida, agachamento, esquiva, máquina de estados, oito orientações visuais e cooldown.
+- **Sem salto**. Sem combate, furtividade, inventário, NPCs, inimigos ou transformação de realidade.
+- **OpenSpec ainda não inicializado** (obrigatório para alterações complexas após a inicialização).
+- Última consolidação: **TAREFA 004 (05/12/2026)** — documentação atualizada, Git preparado, **sem commit/push**.
+
+## 2. Arquitetura essencial
+
+- Cena principal: `res://Scenes/core/main.tscn`
+  → `WorldTest` (`Scenes/world_test.tscn`) → `Player` (`Scenes/Player.tscn`) → `CharacterBody3D` + `AnimatedSprite3D` + `Camera3D`.
+- **Posição canônica do protagonista: `WorldTest/Player/CharacterBody3D`** (D-016). A raiz `Player` (`Node3D`) é apenas agrupador/spawn e não acompanha o corpo.
+- Câmera ativa única: `WorldTest/Player/Camera3D` (`Scripts/follow_camera.gd`, distância 7, pitch 35°, yaw 0, suavização 12). `OverviewCamera` permanece inativa.
+- Scripts: `Scripts/player.gd` (movimento/estado), `Scripts/player_visual.gd` (8 direções), `Scripts/follow_camera.gd`, `Scripts/debug/debug_overlay.gd` (painel F3).
+
+## 3. Controles e valores atuais
+
+| Entrada | Ação |
+|---|---|
+| WASD / setas | Movimentação relativa à câmera (8 direções) |
+| Shift | Corrida |
+| Ctrl | Agachamento |
+| Espaço | Esquiva |
+| F3 | Painel de diagnóstico (não é ação do `InputMap`) |
+| E | `interact` reservada, sem design |
+
+| Parâmetro | Valor |
+|---|---:|
+| Caminhada | 4,0 u/s |
+| Corrida | 6,8 u/s |
+| Agachamento | 2,0 u/s |
+| Esquiva — distância nominal | 3,0 unidades |
+| Esquiva — fase ativa | 0,35 s |
+| Esquiva — recuperação | 0,20 s |
+| Esquiva — cooldown (inclui recuperação) | 1,5 s |
+| Intervalo total entre esquivas | ≈ 1,85 s |
+
+- Prioridade de estado: esquiva > agachamento > corrida > caminhada > idle.
+- Esquiva sem invulnerabilidade (LOC-003); estado `DODGE` permanece durante a recuperação (sem `RECOVERY` separado).
+- Tentativas durante ativo/recuperação/cooldown são ignoradas; segurar Espaço não repete a esquiva.
+- `sprint`/`crouch` são vinculadas apenas à tecla física (sem exigir o próprio modificador no evento) — correção da TAREFA 003.2, necessária no Windows.
+
+## 4. Validação
 
 ```powershell
-$godot = (Get-ChildItem "$env:USERPROFILE\OneDrive" -Filter "Godot*.exe" -Depth 1 | Select-Object -First 1).FullName
-& $godot --headless --path . --editor --import --quit      # importação
-& $godot --headless --path . -s res://tests/validate_foundation.gd          # teste da fundação (exit 0 = OK)
-& $godot --headless --path . -s res://tests/validate_character_prototype.gd # teste do protótipo (exit 0 = OK)
-& $godot --headless --path . --quit-after 90               # execução da cena principal
+$godot = "C:\Users\felip\OneDrive\Área de Trabalho\Godot_v4.6.2-stable_win64.exe"
+& $godot --headless --path . --editor --import --quit
+& $godot --headless --path . -s res://tests/validate_foundation.gd
+& $godot --headless --path . -s res://tests/validate_character_prototype.gd
+& $godot --headless --path . -s res://tests/validate_locomotion.gd
+& $godot --headless --path . --quit-after 90
 ```
 
-O `validate_foundation.gd` cobre: cena principal configurada, ações de input, carregamento de recursos-chave, nós obrigatórios e conflito de câmeras (OverviewCamera inativa / câmera do Player ativa). O `validate_character_prototype.gd` cobre: estrutura do personagem (controlador, colisão, sprite, câmera), colisões, diagonal normalizada, 4 orientações do sprite, enquadramento da câmera e independência de taxa de quadros.
+- Fundação: **28 OK**, exit 0.
+- Protótipo: **42 OK**, exit 0.
+- Locomoção: **167 OK**, exit 0.
+- **Total: 237 verificações**, sem falhas.
+- Importação, parse dos scripts e carregamento da cena principal: exit 0.
+- Validação manual do criador aprovada (locomoção, input antes/depois das direcionais, prioridade, cooldown, F3, oito orientações). **Velocidade exata da corrida não foi medida manualmente** — apenas por teste automatizado.
 
-## Convenções
+## 5. Estado do Git
 
-- Responder em português brasileiro; seguir `AGENTS.md` (fluxo análise → implementação → validação).
-- Status de documentos: `CONFIRMADO` / `PROPOSTO` / `PENDENTE`. Não inventar decisões de game design.
-- Pastas raízes com caixa maiúscula (`Assets/`, `Scenes/`, `Scripts/`) — não criar duplicatas minúsculas no Windows (D-004).
-- Manter tipagem estática, `@export`/`@onready`, sinais para desacoplamento (`AGENTS.md` §4).
-- Não commitar sem autorização; não executar operações destrutivas.
+- Branch `main`; HEAD `e14cfab` (`TAREFA 001-002.1`); `origin/main` em `e14cfab`.
+- Remoto: `https://github.com/Felpsss1012/HERD.git`.
+- **Alterações não commitadas** (TAREFA 003–004): `Scenes/core/main.tscn`, `Scripts/player.gd`, `Scripts/player_visual.gd`, `project.godot`, `docs/00..07`, `.gitignore`, `AGENTS.md`.
+- **Novos arquivos a versionar**: `Scripts/debug/debug_overlay.gd` (+ `.uid`), `tests/validate_locomotion.gd` (+ `.uid`).
+- **Não versionar** (regras no `.gitignore`): `test_output.txt`, `tests/debug_test*.gd`, `tests/debug_test*.gd.uid` — preservados no disco.
+- Commit sugerido: `feat: consolidate player locomotion and project documentation`. **Aguardando autorização explícita; nenhum commit/push foi executado.**
 
-## Cuidados conhecidos
+## 6. Pendências
 
-1. **Validação visual pendente**: o headless não mostra imagem. Conferir na janela do jogo: enquadramento da câmera, legibilidade do sprite nas 4 direções, paredes/obstáculos visíveis. (A sonda temporária `tests/_visual_probe_temp.gd` foi removida na TAREFA 002.1 — D-017; o teste manual é feito com WASD na janela do jogo.)
-2. **Anomalia da câmera corrigida** na TAREFA 002 (D-015): `Player/Camera3D` está com transform identidade e `follow_camera.gd` redefine posição/orientação globais por frame. Se a árvore de cenas mudar, o teste de base ortogonal do protótipo detecta regressão.
-3. **OneDrive**: o projeto vive em OneDrive; o cache `.godot/` pode gerar conflitos de sincronização.
-4. `world_test.tscn` tem `StaticBody3D.collision_mask = 2` e o player em `collision_layer = 2` — funcionam, mas é um arranjo pré-existente a revisar quando houver mais atores de física.
-5. Sem execução em Linux até agora.
-6. `move_speed`/`acceleration`/`deceleration`/`gravity` e `distance`/`pitch_degrees`/`follow_sharpness` são valores provisórios exportados — calibrar após validação visual.
+1. Autorizar e executar o commit (e push, se autorizado).
+2. Inicializar o OpenSpec e migrar o planejamento.
+3. LOC-001 — esquiva somente no chão.
+4. LOC-002 — redução física de altura do colisor ao agachar.
+5. Refinar o estado `DODGE` durante a recuperação (avaliar `RECOVERY`).
+6. Avaliar a distância efetiva da esquiva (desaceleração prolonga o deslocamento total).
+7. Consolidar integralmente o Game Design v1.1 (tarefa específica; `01_GAME_DESIGN.md` contém o pacote de contextualização).
+8. Validar desempenho gráfico (meta 30 FPS), exportação Windows/Linux e execução em Linux.
+9. Verificar integração RTK e política de modelos gratuitos.
 
-## Próxima tarefa recomendada
+## 7. Convenções e cuidados
 
-1. **Validação visual na janela do jogo** (`& $godot --path .`) — pendência humana que bloqueia o commit.
-2. Com aprovação visual, solicitar autorização explícita e executar o primeiro commit:
-   ```powershell
-   git commit -m "TAREFA 001-002.1: fundação, protótipo de personagem 2.5D e consolidação"
-   ```
-3. Importação do GDD v1.1 (desbloqueia `01_GAME_DESIGN.md`). Ver `04_ROADMAP.md`.
+- Responder em português brasileiro; seguir `AGENTS.md` (análise → implementação → validação).
+- `AGENTS.md` atual é genérico e **compatível** com o projeto; não reescrever sem necessidade/autorização.
+- Status: `CONFIRMADO` / `PROPOSTO` / `PENDENTE`. Não inventar decisões de game design.
+- Pastas raízes com maiúscula (`Assets/`, `Scenes/`, `Scripts/`) — não criar duplicatas minúsculas (D-004).
+- Não commitar/push sem autorização; não executar operações destrutivas.
+- O painel F3 é ferramenta permanente de desenvolvimento (build de depuração), não um script temporário.
+- OneDrive: cache `.godot/` pode gerar conflitos de sincronização.
+- `world_test.tscn` usa `StaticBody3D.collision_mask = 2` e player em `collision_layer = 2` — arranjo pré-existente.
+
+## 8. Próxima ação recomendada
+
+Após autorização do criador: criar o commit com os arquivos listados na TAREFA 004, validar o estado do remoto e só então inicializar o OpenSpec.

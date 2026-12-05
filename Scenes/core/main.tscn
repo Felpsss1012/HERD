@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" uid="uid://bme2isrblupd3" path="res://Scenes/world_test.tscn" id="1_world"]
+[ext_resource type="Script" path="res://Scripts/debug/debug_overlay.gd" id="2_debug"]
 
 [sub_resource type="StandardMaterial3D" id="Material_stone"]
 albedo_color = Color(0.45, 0.46, 0.48, 1)
@@ -138,3 +139,8 @@ surface_material_override/0 = SubResource("Material_stone")
 [node name="OverviewCamera" type="Camera3D" parent="."]
 transform = Transform3D(0.76829, -0.29187, 0.5698, 0, 0.89003, 0.4559, -0.6402, -0.35026, 0.68381, 10, 9, 12)
 current = false
+
+[node name="DebugOverlay" type="CanvasLayer" parent="."]
+layer = 128
+script = ExtResource("2_debug")
+player_path = NodePath("../WorldTest/Player/CharacterBody3D")

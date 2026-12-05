@@ -35,5 +35,5 @@ Jogo de fantasia sombria bíblica, com exploração, furtividade, combate ambien
 
 ## 5. Narrativa, mundo e progressão
 
-`PENDENTE`
-Essas informações não estão disponíveis no repositório. O documento **Game Design v1.1** (decisões aprovadas pelo criador) não foi localizado e **não será reconstruído a partir de suposições**. Ver `01_GAME_DESIGN.md` para o procedimento de importação e `05_DECISIONS.md` (D-009).
+`PENDENTE` — consolidação integral.
+O pacote de contextualização do Game Design v1.1 está em `01_GAME_DESIGN.md`; a consolidação integral (mundo, progressão e rotas) será feita em tarefa específica. Não reconstruir decisões por suposição. Ver `05_DECISIONS.md` (D-009).

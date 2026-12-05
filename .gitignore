@@ -18,3 +18,13 @@ desktop.ini
 
 # Logs
 *.log
+
+# Artefatos de diagnóstico temporários (preservados no disco, não versionados).
+# O painel F3 (Scripts/debug/debug_overlay.gd + .uid) é permanente e NÃO é
+# coberto por estas regras.
+/test_output.txt
+/tests/debug_test*.gd
+/tests/debug_test*.gd.uid
+
+# Notas de trabalho locais (não fazem parte da documentação oficial)
+/sprites.md
