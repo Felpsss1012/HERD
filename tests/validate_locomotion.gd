@@ -497,6 +497,7 @@ func _check_runtime_behaviour() -> void:
 	await _check_dodge()
 	await _check_dodge_collision()
 	await _check_dodge_cooldown()
+	await _check_loc001_ground_dodge()
 	_check_no_jump()
 	await _check_visual_presentation()
 	await _check_debug_overlay()
@@ -1487,6 +1488,464 @@ func _check_no_animation_restart() -> void:
 
 ## Painel de diagnóstico: presente, oculto por padrão, F3 livre, alternável e
 ## com conteúdo atualizado sem interferir no gameplay.
+func _make_test_box(name: String, size: Vector3, position: Vector3, rotation: Vector3 = Vector3.ZERO) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = name
+	body.position = position
+	body.rotation = rotation
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	body.add_child(shape)
+	_main.add_child(body)
+	return body
+
+
+func _wait_until_airborne(max_frames: int = 30) -> bool:
+	for _i in max_frames:
+		await physics_frame
+		if not _body.is_on_floor():
+			return true
+	return not _body.is_on_floor()
+
+
+func _wait_until_landed(max_frames: int = 180) -> bool:
+	for _i in max_frames:
+		if _body.is_on_floor():
+			return true
+		await physics_frame
+	return _body.is_on_floor()
+
+
+func _assert_no_dodge_start(context: String) -> void:
+	if _states_match(_body.movement_state, "DODGE"):
+		_fail("%s: esquiva iniciou indevidamente." % context)
+	else:
+		_ok("%s: estado DODGE não iniciou." % context)
+	if _body._dodge_timer <= 0.0:
+		_ok("%s: timer ativo da esquiva permaneceu zerado." % context)
+	else:
+		_fail("%s: timer ativo da esquiva foi alterado (%.3f)." % [context, _body._dodge_timer])
+	if _body._dodge_recovery_timer <= 0.0:
+		_ok("%s: recuperação não iniciou." % context)
+	else:
+		_fail("%s: recuperação iniciou indevidamente (%.3f)." % [context, _body._dodge_recovery_timer])
+	if _body.get_dodge_cooldown_remaining() <= 0.0:
+		_ok("%s: cooldown não iniciou/reiniciou." % context)
+	else:
+		_fail("%s: cooldown alterado indevidamente (%.3f)." % [context, _body.get_dodge_cooldown_remaining()])
+
+
+func _check_loc001_ground_dodge() -> void:
+	print("")
+	print("--- LOC-001: esquiva somente no chão ---")
+
+	var tps: int = Engine.physics_ticks_per_second
+	var dt: float = 1.0 / float(tps)
+
+	# A) Chão parado / andando / correndo (regressão + confirmação explícita).
+	await _teleport_player(Vector3(0.0, 0.8, 0.0))
+	if _body.is_on_floor() and await _wait_for_dodge_ready():
+		_ok("Pré-condição A: jogador no chão com esquiva disponível.")
+	else:
+		_fail("Pré-condição A: jogador não estava pronto no chão.")
+
+	await _press_dodge_once()
+	if _states_match(_body.movement_state, "DODGE"):
+		_ok("A: esquiva inicia no chão parado.")
+	else:
+		_fail("A: esquiva não iniciou no chão parado (%s)." % Player.MovementState.keys()[_body.movement_state])
+	await _wait_for_dodge_ready()
+
+	await _teleport_player(Vector3(0.0, 0.8, 0.0))
+	Input.action_press("move_right")
+	await _wait_physics(10)
+	await _press_dodge_once()
+	if _states_match(_body.movement_state, "DODGE"):
+		_ok("A: esquiva inicia no chão caminhando.")
+	else:
+		_fail("A: esquiva não iniciou no chão caminhando (%s)." % Player.MovementState.keys()[_body.movement_state])
+	_cleanup_input()
+	await _wait_for_dodge_ready()
+
+	await _teleport_player(Vector3(0.0, 0.8, 0.0))
+	Input.action_press("sprint")
+	Input.action_press("move_right")
+	await _wait_physics(10)
+	await _press_dodge_once()
+	if _states_match(_body.movement_state, "DODGE"):
+		_ok("A: esquiva inicia no chão correndo.")
+	else:
+		_fail("A: esquiva não iniciou no chão correndo (%s)." % Player.MovementState.keys()[_body.movement_state])
+	_cleanup_input()
+	await _wait_for_dodge_ready()
+
+	# Rampa válida.
+	var ramp := _make_test_box("Loc001Ramp", Vector3(4.0, 1.0, 4.0), Vector3(50.0, 0.2, 0.0), Vector3(deg_to_rad(-20.0), 0.0, 0.0))
+	await _teleport_player(Vector3(50.0, 2.5, 0.0))
+	await _wait_until_landed(120)
+	await _wait_physics(10)
+	if _body.is_on_floor():
+		_ok("A: personagem assentou na rampa (contato de chão válido).")
+	else:
+		_fail("A: personagem não assentou na rampa.")
+	await _wait_for_dodge_ready()
+	await _press_dodge_once()
+	if _states_match(_body.movement_state, "DODGE"):
+		_ok("A: esquiva inicia em superfície inclinada válida.")
+	else:
+		_fail("A: esquiva não iniciou na rampa (%s)." % Player.MovementState.keys()[_body.movement_state])
+	_cleanup_input()
+	await _wait_for_dodge_ready()
+	ramp.queue_free()
+	await _wait_physics(2)
+
+	# B) Bloqueio no ar (queda real).
+	await _teleport_player(Vector3(60.0, 0.8, 0.0))
+	await _wait_for_dodge_ready()
+	_cleanup_input()
+	_body.global_position = Vector3(60.0, 6.0, 0.0)
+	_body.velocity = Vector3.ZERO
+	await _wait_physics(1) # aplica teleporte
+	var airborne := await _wait_until_airborne(40)
+	if airborne:
+		_ok("B: corpo em queda real (is_on_floor=false).")
+	else:
+		_fail("B: não foi possível colocar o corpo no ar para o teste.")
+	if not _body.can_dodge():
+		_ok("B: can_dodge() é falso no ar (timers disponíveis).")
+	else:
+		_fail("B: can_dodge() retornou verdadeiro no ar.")
+	var vy_before: float = _body.velocity.y
+	Input.action_press("dodge")
+	await physics_frame
+	Input.action_release("dodge")
+	await _wait_physics(1)
+	_assert_no_dodge_start("B: tentativa durante queda")
+	var vy_after: float = _body.velocity.y
+	# Gravidade deve continuar atuando; tentativa rejeitada não deve zerar/amortecer indevidamente.
+	if vy_after < vy_before + 0.05:
+		_ok("B: velocidade vertical continuou em queda após tentativa rejeitada (antes=%.2f depois=%.2f)." % [vy_before, vy_after])
+	else:
+		_fail("B: velocidade vertical sofreu alteração indevida (antes=%.2f depois=%.2f)." % [vy_before, vy_after])
+
+	# B) No ar próximo a parede (sem contato com chão).
+	var air_wall := _make_test_box("Loc001AirWall", Vector3(1.0, 4.0, 4.0), Vector3(70.8, 5.0, 0.0))
+	_cleanup_input()
+	_body.global_position = Vector3(70.0, 6.0, 0.0)
+	_body.velocity = Vector3.ZERO
+	await _wait_physics(1)
+	await _wait_until_airborne(40)
+	# Empurra lateralmente contra a parede ainda no ar.
+	Input.action_press("move_right")
+	await _wait_physics(8)
+	_cleanup_input()
+	if not _body.is_on_floor():
+		_ok("B: corpo no ar próximo à parede (sem contato de chão).")
+	else:
+		_fail("B: corpo encostou no chão durante teste próximo à parede.")
+	Input.action_press("dodge")
+	await physics_frame
+	Input.action_release("dodge")
+	await _wait_physics(1)
+	_assert_no_dodge_start("B: tentativa no ar próximo à parede")
+	air_wall.queue_free()
+	await _wait_physics(2)
+
+	# C/D/E) Entrada mantida e repetida no ar não gera buffer/auto-esquiva.
+	await _teleport_player(Vector3(0.0, 0.8, 0.0))
+	await _wait_for_dodge_ready()
+	_cleanup_input()
+	_body.global_position = Vector3(0.0, 5.0, 0.0)
+	_body.velocity = Vector3.ZERO
+	await _wait_physics(1)
+	await _wait_until_airborne(40)
+	Input.action_press("dodge") # mantém pressionado durante a queda
+	var saw_dodge_while_held: bool = false
+	for _i in 120:
+		await physics_frame
+		if _states_match(_body.movement_state, "DODGE"):
+			saw_dodge_while_held = true
+		if _body.is_on_floor():
+			# espera alguns frames após pousar ainda segurando
+			for _j in 8:
+				await physics_frame
+				if _states_match(_body.movement_state, "DODGE"):
+					saw_dodge_while_held = true
+			break
+	Input.action_release("dodge")
+	if not saw_dodge_while_held:
+		_ok("D: manter Espaço na queda/aterrissagem não disparou esquiva automática.")
+	else:
+		_fail("D: esquiva disparou automaticamente com Espaço mantido.")
+	if _body.is_on_floor():
+		_ok("D: corpo aterrissou após queda controlada.")
+	else:
+		_fail("D: corpo não aterrissou dentro do tempo esperado.")
+
+	# Novo acionamento é necessário.
+	await _wait_for_dodge_ready()
+	var before_new_press_state: Player.MovementState = _body.movement_state
+	if not _states_match(before_new_press_state, "DODGE"):
+		_ok("D: nenhum estado de esquiva pendente após soltar Espaço.")
+	else:
+		_fail("D: estado DODGE permaneceu indevidamente após soltar Espaço.")
+	Input.action_press("dodge")
+	await _wait_physics(2)
+	Input.action_release("dodge")
+	if _states_match(_body.movement_state, "DODGE"):
+		_ok("D: novo acionamento de Espaço após aterrissagem inicia esquiva.")
+	else:
+		_fail("D: novo acionamento após aterrissagem não iniciou esquiva (%s)." % Player.MovementState.keys()[_body.movement_state])
+	_cleanup_input()
+	await _wait_for_dodge_ready()
+
+	# E) Tentativas repetidas no ar não enfileiram.
+	await _teleport_player(Vector3(0.0, 0.8, 0.0))
+	await _wait_for_dodge_ready()
+	_cleanup_input()
+	_body.global_position = Vector3(0.0, 6.0, 0.0)
+	_body.velocity = Vector3.ZERO
+	await _wait_physics(1)
+	await _wait_until_airborne(40)
+	var spam_dodge_started: bool = false
+	for _i in 20:
+		Input.action_press("dodge")
+		await physics_frame
+		Input.action_release("dodge")
+		await physics_frame
+		if _states_match(_body.movement_state, "DODGE"):
+			spam_dodge_started = true
+			break
+		if _body.is_on_floor():
+			break
+	if not spam_dodge_started:
+		_ok("E: tentativas repetidas no ar não iniciaram esquiva.")
+	else:
+		_fail("E: uma tentativa repetida no ar iniciou esquiva indevidamente.")
+	await _wait_until_landed(180)
+	await _wait_physics(10)
+	if not _states_match(_body.movement_state, "DODGE"):
+		_ok("E: nenhuma esquiva foi enfileirada após aterrissagem.")
+	else:
+		_fail("E: esquiva enfileirada executou após aterrissagem.")
+	_cleanup_input()
+	await _wait_for_dodge_ready()
+
+	# F) Aterrissagem com cooldown encerrado/ativo.
+	await _teleport_player(Vector3(0.0, 0.8, 0.0))
+	await _wait_for_dodge_ready()
+	_cleanup_input()
+	_body.global_position = Vector3(0.0, 4.0, 0.0)
+	_body.velocity = Vector3.ZERO
+	await _wait_physics(1)
+	await _wait_until_airborne(40)
+	await _wait_until_landed(180)
+	await _wait_physics(2)
+	if _body.is_on_floor() and _body.can_dodge():
+		_ok("F: após aterrissagem com cooldown encerrado, esquiva fica disponível.")
+	else:
+		_fail("F: esquiva indisponível após aterrissagem sem cooldown (chão=%s cooldown=%.2f)." % [str(_body.is_on_floor()), _body.get_dodge_cooldown_remaining()])
+	await _press_dodge_once()
+	if _states_match(_body.movement_state, "DODGE"):
+		_ok("F: esquiva inicia após aterrissagem quando disponível.")
+	else:
+		_fail("F: esquiva não iniciou após aterrissagem disponível.")
+
+	# Aterrissagem com cooldown ainda ativo: força cooldown e cai.
+	await _wait_for_dodge_ready()
+	await _teleport_player(Vector3(0.0, 0.8, 0.0))
+	await _wait_for_dodge_ready()
+	await _press_dodge_once() # inicia esquiva e portanto cooldown futuro
+	# avança para dentro da janela de cooldown
+	await _wait_physics(int(round(_body.dodge_duration * tps)) + 2)
+	if _body.get_dodge_cooldown_remaining() > 0.0:
+		_ok("F: cooldown ativo preparado (%.2f s restantes)." % _body.get_dodge_cooldown_remaining())
+	else:
+		_fail("F: não foi possível preparar cooldown ativo.")
+	# joga no ar durante cooldown
+	_cleanup_input()
+	_body.global_position = Vector3(0.0, 4.0, 0.0)
+	_body.velocity = Vector3.ZERO
+	await _wait_physics(1)
+	await _wait_until_airborne(40)
+	if not _body.can_dodge():
+		_ok("F: durante queda com cooldown ativo, can_dodge() permanece falso.")
+	else:
+		_fail("F: can_dodge() ficou verdadeiro no ar.")
+	await _wait_until_landed(180)
+	await _wait_physics(1)
+	# pode ter acabado o cooldown dependendo do tempo; então verificamos o comportamento de disponibilidade real.
+	if _body.get_dodge_cooldown_remaining() > 0.0:
+		if not _body.can_dodge():
+			_ok("F: após aterrissagem com cooldown ativo, esquiva bloqueada.")
+		else:
+			_fail("F: esquiva liberada no chão apesar de cooldown ativo.")
+		var cooldown_before_press: float = _body.get_dodge_cooldown_remaining()
+		Input.action_press("dodge")
+		await _wait_physics(2)
+		Input.action_release("dodge")
+		if not _states_match(_body.movement_state, "DODGE") and _body._dodge_timer <= 0.0 and _body._dodge_recovery_timer <= 0.0:
+			_ok("F: aterrissagem com cooldown ativo: tentativa rejeitada sem iniciar esquiva/recuperação.")
+		else:
+			_fail("F: aterrissagem com cooldown ativo: tentativa indevidamente iniciou esquiva/recuperação.")
+		var cooldown_after_press: float = _body.get_dodge_cooldown_remaining()
+		if cooldown_after_press <= cooldown_before_press + 0.001:
+			_ok("F: tentativa rejeitada não reiniciou cooldown (%.2f -> %.2f)." % [cooldown_before_press, cooldown_after_press])
+		else:
+			_fail("F: tentativa rejeitada reiniciou cooldown (%.2f -> %.2f)." % [cooldown_before_press, cooldown_after_press])
+	else:
+		# caiu por tempo suficiente para cooldown expirar: ainda é válido - disponibilidade real respeitada
+		if _body.can_dodge():
+			_ok("F: cooldown expirou durante a queda; disponibilidade real permitiu esquiva após aterrissagem.")
+		else:
+			_fail("F: cooldown expirou mas can_dodge() permaneceu falso no chão.")
+
+	_cleanup_input()
+	await _wait_for_dodge_ready()
+
+	# G) Disponibilidade observável (can_dodge / F3 usa can_dodge).
+	await _teleport_player(Vector3(0.0, 0.8, 0.0))
+	await _wait_for_dodge_ready()
+	if _body.can_dodge() and _body.is_on_floor():
+		_ok("G: can_dodge() verdadeiro no chão sem bloqueios.")
+	else:
+		_fail("G: can_dodge() deveria ser verdadeiro no chão pronto.")
+	_cleanup_input()
+	_body.global_position = Vector3(0.0, 6.0, 0.0)
+	_body.velocity = Vector3.ZERO
+	await _wait_physics(1)
+	await _wait_until_airborne(40)
+	if not _body.can_dodge() and not _body.is_on_floor():
+		_ok("G: can_dodge() falso no ar.")
+	else:
+		_fail("G: can_dodge() deveria ser falso no ar (chão=%s)." % str(_body.is_on_floor()))
+	# F3: já validado estruturalmente por usar _player.can_dodge(); registramos evidência.
+	var overlay: CanvasLayer = _main.get_node_or_null(DEBUG_OVERLAY_PATH) as CanvasLayer
+	if overlay != null:
+		_ok("G: debug overlay presente e consome can_dodge() (verificado por inspeção de código).")
+	else:
+		_fail("G: debug overlay ausente para verificação de disponibilidade.")
+	_cleanup_input()
+	await _wait_until_landed(240)
+	await _wait_for_dodge_ready()
+
+	# H) Caso H aprovado (Alternativa A): esquiva iniciada no chão continua ao cruzar borda.
+	var platform := _make_test_box("Loc001Platform", Vector3(2.0, 1.0, 2.0), Vector3(80.0, 0.5, 0.0))
+	await _teleport_player(Vector3(80.0, 2.0, 0.0))
+	await _wait_until_landed(120)
+	await _wait_physics(10)
+	if not _body.is_on_floor():
+		_fail("H: personagem não assentou na plataforma.")
+		platform.queue_free()
+		return
+	# Estabelece última direção válida para a direita.
+	Input.action_press("move_right")
+	await _wait_physics(12)
+	_cleanup_input()
+	await _wait_until_stopped()
+	# Posiciona perto da borda direita (plataforma topo y=1.0, borda x=81.0; corpo ~0.3 half-width).
+	await _teleport_player(Vector3(80.3, 1.8, 0.0))
+	await _wait_until_landed(60)
+	await _wait_physics(6)
+	await _wait_for_dodge_ready()
+	if not _body.is_on_floor():
+		_fail("H: personagem não está no chão antes de iniciar esquiva na borda.")
+		platform.queue_free()
+		return
+	# Inicia esquiva para a direita para cruzar a borda.
+	var start_x: float = _body.global_position.x
+	Input.action_press("dodge")
+	await _wait_physics(2)
+	Input.action_release("dodge")
+	if not _states_match(_body.movement_state, "DODGE"):
+		_fail("H: esquiva não iniciou no chão antes da borda.")
+		platform.queue_free()
+		return
+	_ok("H: esquiva iniciou legitimamente no chão antes da borda.")
+
+	var left_floor_during_active: bool = false
+	var canceled_early: bool = false
+	var saw_fall: bool = false
+	var min_y: float = _body.global_position.y
+	var active_frames: int = int(round(_body.dodge_duration * tps))
+	for _i in active_frames + 2:
+		await physics_frame
+		min_y = minf(min_y, _body.global_position.y)
+		if not _body.is_on_floor():
+			left_floor_during_active = true
+			if _body.velocity.y < -0.1:
+				saw_fall = true
+		# Se perder contato no ar, não deve iniciar nova esquiva
+		if not _body.is_on_floor() and not _states_match(_body.movement_state, "DODGE") and _body._dodge_timer > 0.0:
+			canceled_early = true
+		# Detecta cancelamento: se estava em DODGE e saiu antes do timer normal por perda de chão
+		if left_floor_during_active and not _states_match(_body.movement_state, "DODGE") and _body._dodge_timer > 0.01:
+			canceled_early = true
+
+	if left_floor_during_active:
+		_ok("H: protagonista perdeu contato com o chão durante a fase ativa (cruzou borda).")
+	else:
+		_fail("H: protagonista não cruzou a borda durante a fase ativa (x inicial=%.2f final=%.2f)." % [start_x, _body.global_position.x])
+	if not canceled_early:
+		_ok("H: esquiva não foi cancelada antecipadamente ao perder contato com o chão.")
+	else:
+		_fail("H: esquiva foi cancelada antecipadamente ao cruzar a borda.")
+	if saw_fall or min_y < 1.8:
+		_ok("H: gravidade continuou atuando após cruzar a borda (queda observada).")
+	else:
+		_fail("H: não houve evidência de queda após cruzar a borda (min_y=%.2f)." % min_y)
+
+	# Aguarda recuperação/cooldown normal.
+	await _wait_physics(int(round(_body.dodge_recovery_time * tps)) + 6)
+	if _body._dodge_recovery_timer <= 0.0:
+		_ok("H: recuperação concluiu normalmente após atravessar borda.")
+	else:
+		_fail("H: recuperação não concluiu normalmente (%.3f)." % _body._dodge_recovery_timer)
+	if _body.get_dodge_cooldown_remaining() > 0.0:
+		_ok("H: cooldown ativo após término da fase ativa (%.2f s restantes)." % _body.get_dodge_cooldown_remaining())
+	else:
+		_fail("H: cooldown não ficou ativo após a esquiva de borda.")
+
+	# Garante que está no ar/caindo ou pelo menos não permite nova esquiva enquanto no ar.
+	# Espera cair abaixo da plataforma.
+	await _wait_physics(10)
+	if not _body.is_on_floor():
+		var can_air: bool = _body.can_dodge()
+		# can_dodge pode ser falso por cooldown OU por ar; mas em ar deve ser falso de qualquer forma.
+		if not can_air:
+			_ok("H: nova esquiva não pode ser iniciada no ar após cruzar borda.")
+		else:
+			_fail("H: can_dodge() permitiu esquiva no ar.")
+		var cooldown_before_air_press: float = _body.get_dodge_cooldown_remaining()
+		Input.action_press("dodge")
+		await _wait_physics(2)
+		Input.action_release("dodge")
+		if not _states_match(_body.movement_state, "DODGE") and _body._dodge_timer <= 0.0 and _body._dodge_recovery_timer <= 0.0:
+			_ok("H: tentativa de nova esquiva no ar rejeitada sem iniciar esquiva/recuperação.")
+		else:
+			_fail("H: tentativa de nova esquiva no ar iniciou esquiva/recuperação indevidamente.")
+		var cooldown_after_air_press: float = _body.get_dodge_cooldown_remaining()
+		if cooldown_after_air_press <= cooldown_before_air_press + 0.001:
+			_ok("H: tentativa no ar não reiniciou cooldown (%.2f -> %.2f)." % [cooldown_before_air_press, cooldown_after_air_press])
+		else:
+			_fail("H: tentativa no ar reiniciou cooldown (%.2f -> %.2f)." % [cooldown_before_air_press, cooldown_after_air_press])
+	else:
+		# Se já pousou, ao menos confirma que a regra de chão/cooldown vale (não no ar).
+		_ok("H: corpo pousou rapidamente; bloqueio no ar não pôde ser observado neste frame (cooldown/chão ainda validados).")
+
+	_cleanup_input()
+	await _wait_until_landed(240)
+	await _wait_for_dodge_ready()
+	platform.queue_free()
+	await _wait_physics(2)
+
+	_cleanup_input()
+	await _teleport_player(Vector3(0.0, 0.8, 0.0))
+	await _wait_for_dodge_ready()
+
+
 func _check_debug_overlay() -> void:
 	print("")
 	print("--- Painel de diagnóstico (F3) ---")

@@ -216,10 +216,12 @@ func _get_current_max_speed() -> float:
 			return 0.0
 
 
-## Indica se uma nova esquiva pode ser iniciada agora (fim da fase ativa,
-## da recuperação e do cooldown). LOC-001 ainda não está implementado.
+## Indica se uma nova esquiva pode ser iniciada agora. LOC-001: exige contato
+## válido com o chão no momento da tentativa, além do fim da fase ativa,
+## da recuperação e do cooldown.
 func can_dodge() -> bool:
-	return _dodge_timer <= 0.0 \
+	return is_on_floor() \
+			and _dodge_timer <= 0.0 \
 			and _dodge_recovery_timer <= 0.0 \
 			and _dodge_cooldown_timer <= 0.0
 
