@@ -35,6 +35,7 @@
 | D-030 | Política operacional provisória: seleção manual apenas de modelos gratuitos aprovados; sem fallback pago sem autorização | `CONFIRMADO` (TAREFA 006.1) | Fail-closed operacional: ao atingir limite/indisponibilidade de modelo gratuito aprovado, trocar manualmente para outro aprovado ou interromper. Modelos externos/`stored` não são considerados gratuitos sem verificação de preço/condição. |
 | D-031 | OpenSpec inicializado na raiz do HERD (v2.3.0, schema `spec-driven`, skills em `.agents/skills/`) | `CONFIRMADO` (TAREFA 005) | `openspec init --tools opencode --scope project --no-copilot-cloud --no-animation`. Obrigatório para alterações complexas. ID atribuído acima do maior ID do commit base (D-030) para evitar conflito com histórico. |
 | D-032 | Game Design v1.1 consolidado integralmente (narrativa, sistemas, arte, checklists, paletas) | `CONFIRMADO` (TAREFA 006.2) | Decisões confirmadas transferidas para `01_GAME_DESIGN.md`, `08_ART_DIRECTION.md`, `09_SPRITE_CHECKLIST.md`, `10_TILESET_CHECKLIST.md`, `11_COLOR_PALETTES.md`. Sugestões do checklist artístico mantidas como `CANDIDATO`/`DEPENDENTE`. Consolidação usou `docs/01_GAME_DESIGN.md` do commit `c8c63f9` como fonte histórica disponível no repositório; pacote externo integral não consultado diretamente. ID atribuído acima do maior ID do commit base (D-030). |
+| D-033 | Caso H da LOC-001: esquiva iniciada no chão ao cruzar borda de plataforma | `CONFIRMADO` (TAREFA 007.2) | Alternativa A aprovada pelo usuário: a fase ativa continua até o término normal; a gravidade permanece ativa; recuperação e cooldown são preservados; nenhuma nova esquiva é permitida no ar. |
 
 ---
 
@@ -42,7 +43,7 @@
 
 | ID | Decisão | Estado |
 |---|---|---|
-| LOC-001 | Esquiva somente no chão | `CONFIRMADO` — aprovado; **implementação pendente** (via OpenSpec) |
+| LOC-001 | Esquiva somente no chão | `IMPLEMENTADO` — validado automatizada e manualmente (TAREFA 007.2); Caso H Alternativa A (D-033); change OpenSpec arquivada |
 | LOC-002 | Agachamento reduz velocidade **e altura física** | `CONFIRMADO` — redução de velocidade implementada; **redução de altura física pendente** (via OpenSpec) |
 | LOC-003 | Esquiva sem invulnerabilidade | `CONFIRMADO` — nenhuma invulnerabilidade introduzida; requisito preservado para futura integração com combate |
 | LOC-004 | Cooldown para impedir spam de esquiva | `CONFIRMADO` — implementado e validado; 1,5 s após o encerramento da fase ativa (inclui a recuperação), configurável |

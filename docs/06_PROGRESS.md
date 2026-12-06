@@ -318,9 +318,22 @@ Aprovados: caminhada; ativação de Shift antes e depois de WASD; agachamento; a
 - Nenhuma alteração em gameplay.
 - Nenhuma credencial exposta.
 
-### Commit base
-- HEAD local/remoto: `c8c63f9` (`chore: configure manual free model selection and document tooling`)
+### Commit base (na conclusão da TAREFA 006.1)
+- HEAD local/remoto na época: `c8c63f9` (`chore: configure manual free model selection and document tooling`)
 - Working tree limpa após commit da TAREFA 006.1.
+
+---
+
+## TAREFA 007.1–007.3 - LOC-001, arena de testes e consolidação - `CONFIRMADO` (06/12/2026)
+
+- LOC-001 implementada: esquiva só inicia com contato válido de chão; tentativas no ar são rejeitadas sem efeitos colaterais.
+- Caso H (Alternativa A): esquiva iniciada no chão continua ao cruzar borda; gravidade, recuperação e cooldown preservados; sem nova esquiva no ar.
+- Validação manual da terceira rodada aprovada pelo usuário (F3 em queda, aterrissagem, cooldown, rampa e borda).
+- Arena de testes: `Scenes/debug/locomotion_test_arena.tscn` (F6), diagnóstico F3.
+- Rampas da arena: `Scripts/debug/ramp_geometry.gd`, infraestrutura de teste (não padrão definitivo de mapas).
+- Testes: 333/333 verificações nos quatro validadores + 5 testes GUT (115 asserções).
+- OpenSpec: `restrict-dodge-to-ground` validada, sincronizada em `openspec/specs/player-dodge/spec.md` e arquivada.
+- Git: `main` em `154882f`; alterações pendentes de commit/push autorizado.
 
 ---
 
@@ -330,8 +343,10 @@ Aprovados: caminhada; ativação de Shift antes e depois de WASD; agachamento; a
 |---|---|---|
 | Fundação (cena, input, recursos) | `IMPLEMENTADO` | 28 |
 | Protótipo personagem 2D/3D | `IMPLEMENTADO` | 42 |
-| Locomoção (8 dir, corrida, agachamento, esquiva, cooldown, F3) | `IMPLEMENTADO` | 167 |
-| **Total validado** | — | **237** |
+| Locomoção (8 dir, corrida, agachamento, esquiva, cooldown, F3, LOC-001) | `IMPLEMENTADO` | 210 |
+| Rampas da arena de locomoção | `IMPLEMENTADO` | 53 |
+| **Total dos validadores** | — | **333** |
+| Testes GUT (5 testes) | `IMPLEMENTADO` | 115 asserções |
 | Furtividade | `PENDENTE_IMPL` | — |
 | Combate ambiental | `PENDENTE_IMPL` | — |
 | Transformação regional | `PENDENTE_IMPL` | — |
@@ -342,9 +357,8 @@ Aprovados: caminhada; ativação de Shift antes e depois de WASD; agachamento; a
 
 ## Próximas Tarefas Imediatas (ver `04_ROADMAP.md`)
 
-1. **TAREFA 007** — LOC-001 (esquiva somente no chão) via OpenSpec
-2. **TAREFA 008** — LOC-002 (altura física agachamento) via OpenSpec
-3. **TAREFA 008.1** — Padronização artística e integração sprites protagonista
-4. **TAREFA 009** — Refinar estado DODGE durante recuperação
-5. **TAREFA 010** — Avaliar distância efetiva da esquiva
-6. **TAREFA 011–013** — Desempenho gráfico, exportação Windows/Linux, validação Linux
+1. **TAREFA 007 (LOC-002)** — redução física da altura do colisor no agachamento via OpenSpec
+2. **TAREFA 008** — desempenho gráfico, exportação Windows/Linux e validação Linux
+3. **TAREFA 008.1** — padronização artística e integração dos sprites do protagonista
+4. Refinamento do estado `DODGE` durante recuperação
+5. Avaliação da distância efetiva da esquiva

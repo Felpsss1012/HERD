@@ -1,7 +1,7 @@
 # 03 — Sistemas (SYSTEMS)
 
 > **Legenda de status:** `CONFIRMADO` · `PROPOSTO` · `PENDENTE` · `IMPLEMENTADO` · `PARCIAL` · `PENDENTE_IMPL`.
-> Estado após TAREFA 006.2: consolidação documental; **locomoção do protagonista implementada e validada (237 verificações)**. Sistemas avançados de gameplay continuam **não implementados**.
+> Estado após TAREFA 007.3: **LOC-001 implementada e validada manualmente**; locomoção com **333 verificações nos validadores + 5 testes GUT (115 asserções)**. LOC-002 e sistemas avançados de gameplay continuam **não implementados**.
 
 ---
 
@@ -17,7 +17,10 @@
 | Cadeia de inicialização + geometria de referência + paredes visíveis | `Scenes/core/main.tscn` | TAREFA 001; ampliado TAREFA 002 | `IMPLEMENTADO` |
 | Mapa de input (`move_*`, `interact`, `sprint`, `crouch`, `dodge`) | `project.godot` | TAREFA 001; ampliado TAREFA 003 | `IMPLEMENTADO` |
 | Painel de diagnóstico F3 (somente debug, somente leitura) | `Scripts/debug/debug_overlay.gd` | TAREFA 003.2 | `IMPLEMENTADO` |
-| Validação automatizada (fundação, protótipo, locomoção) | `tests/validate_*.gd` | TAREFAS 001/002/003 | `IMPLEMENTADO` |
+| Arena de testes de locomoção (rampas, plataforma, borda de queda e F3) | `Scenes/debug/locomotion_test_arena.tscn` | TAREFA 007.2 | `IMPLEMENTADO` — infraestrutura de teste |
+| Geometria reutilizável de rampa (malha e colisão côncava) | `Scripts/debug/ramp_geometry.gd` | TAREFA 007.2.2 | `IMPLEMENTADO` — infraestrutura de teste |
+| Validação automatizada (fundação, protótipo, locomoção, rampas) | `tests/validate_*.gd` | TAREFAS 001/002/003/007.2.2 | `IMPLEMENTADO` |
+| Testes comportamentais de integração (GUT 9.6.1) | `tests/gut/` | TAREFA 007.2.2 | `IMPLEMENTADO` |
 
 ---
 
@@ -41,7 +44,12 @@ Valores do protótipo, sujeitos a balanceamento (`@export` em `Scripts/player.gd
 - Sem salto; gravidade apenas mantém corpo no chão.
 - Esquiva sem invulnerabilidade (LOC-003 preservado) e sem estado `RECOVERY` separado.
 - Tentativas durante ativo/recuperação/cooldown ignoradas, não reiniciam timer, não entram em fila; segurar Espaço não dispara novas esquivas.
-- **LOC-001** (esquiva somente no chão) e **redução física de altura no agachamento (LOC-002)** permanecem **pendentes de implementação**.
+- **LOC-001** (esquiva somente no chão) está **IMPLEMENTADO** e validado automatizada e manualmente; tentativas no ar são rejeitadas sem efeitos colaterais.
+- Caso H (Alternativa A): esquiva iniciada legitimamente no chão continua até o fim normal da fase ativa ao cruzar uma borda; a gravidade permanece ativa, recuperação/cooldown são preservados e novas esquivas ficam bloqueadas no ar.
+- **LOC-002** (redução física de altura no agachamento) permanece **PENDENTE_IMPL**.
+- Arena de testes: `Scenes/debug/locomotion_test_arena.tscn`, executável com F6; diagnóstico pelo painel F3.
+- A geometria de rampas da arena (`Scripts/debug/ramp_geometry.gd`) é **infraestrutura de teste**, não padrão artístico ou arquitetural definitivo para os mapas do HERD.
+- Regressão atual: 333/333 verificações nos quatro validadores + 5 testes GUT com 115 asserções.
 
 ---
 
@@ -155,11 +163,11 @@ Os itens abaixo decorrem dos pilares confirmados em `docs/01_GAME_DESIGN.md`. Ne
 
 ---
 
-## 3. Pendências Específicas de Locomoção (aprovadas, implementação pendente)
+## 3. Pendências Específicas de Locomoção (aprovadas)
 
 | Item | Status | Observação |
 |---|---|---|
-| LOC-001 — esquiva somente no chão | `PENDENTE_IMPL` | Aprovado; via OpenSpec |
+| LOC-001 — esquiva somente no chão | `IMPLEMENTADO` | Validado automatizada e manualmente; Caso H Alternativa A; change OpenSpec arquivada |
 | LOC-002 — agachamento reduz altura física (colisor) | `PENDENTE_IMPL` | Velocidade já implementada; via OpenSpec |
 | LOC-003 — esquiva sem invulnerabilidade | `CONFIRMADO` | Nenhuma invulnerabilidade introduzida; preservado para combate |
 | LOC-004 — cooldown anti-spam (1,5 s) | `IMPLEMENTADO` | Validado (TAREFA 003.2) |
@@ -188,4 +196,6 @@ Os itens abaixo decorrem dos pilares confirmados em `docs/01_GAME_DESIGN.md`. Ne
 - `docs/08_ART_DIRECTION.md` — requisitos visuais dos sistemas
 - `docs/09_SPRITE_CHECKLIST.md` — assets necessários por sistema
 - `docs/10_TILESET_CHECKLIST.md` — ambientes necessários por sistema
-- `openspec/specs/` — especificações formais futuras (quando criadas via OpenSpec)
+- `openspec/specs/` — especificações formais vigentes (OpenSpec)
+- `tests/validate_ramp_geometry.gd` — validador físico das rampas da arena
+- `tests/gut/test_locomotion_arena.gd` — testes comportamentais de integração da arena

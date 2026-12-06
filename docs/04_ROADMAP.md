@@ -21,6 +21,9 @@
 | 006 | Diagnóstico do RTK e do roteamento gratuito (OpenCode) | `CONFIRMADO` |
 | 006.1 | Configuração segura das ferramentas (RTK/router/modelos) no projeto | `CONFIRMADO` (D-029) |
 | 006.2 | Consolidação integral do Game Design v1.1 | `CONFIRMADO` |
+| 007.1 | LOC-001 — esquiva somente no chão (implementação, testes e validação manual) | `CONFIRMADO` |
+| 007.2 | Arena de locomoção, correção geométrica das rampas e testes GUT | `CONFIRMADO` |
+| 007.3 | Consolidação documental/OpenSpec da LOC-001 e preparação do versionamento | `CONFIRMADO` |
 
 ---
 
@@ -28,7 +31,7 @@
 
 | # | Tarefa | Escopo / notas (conteúdo histórico preservado) |
 |---|---|---|
-| **007** | **Conclusão da locomoção via OpenSpec** | LOC-001 (esquiva somente no chão) + LOC-002 (redução física da altura do colisor ao agachar). Inclui também refinamentos pendentes: estado `DODGE`/recuperação (antiga 009) e avaliação da distância efetiva da esquiva (antiga 010). |
+| **007** | **Conclusão da locomoção via OpenSpec** | LOC-001 concluída em 007.1–007.3. Resta **LOC-002** (redução física da altura do colisor ao agachar). Inclui também refinamentos pendentes: estado `DODGE`/recuperação (antiga 009) e avaliação da distância efetiva da esquiva (antiga 010). |
 | **008** | **Validação gráfica e desempenho** | Medir desempenho gráfico real (meta 30 FPS, GPU integrada), configurar exportação Windows/Linux e validar execução em Linux (conteúdo histórico das antigas 011–013). |
 | **008.1** | **Padronização artística e atualização dos sprites do protagonista** | Pré-requisito para expansão visual; arte final humana (sem IA para arte final). |
 | **009** | **Interação ambiental** | Empurrar/puxar/carregar/arremessar, alavancas, botões, esferas, coleta, esconderijos. |
@@ -67,6 +70,6 @@
 
 ## Observações
 
-- 007 é a próxima tarefa operacional (via OpenSpec). 008.1 pode ser preparada em paralelo por decisão do criador.
+- 007 (LOC-002) é a próxima tarefa operacional (via OpenSpec). 008.1 pode ser preparada em paralelo por decisão do criador.
 - Validação Windows/Linux preservada (fase 008/F). Produção artística completa preservada (fases A–D).
 - Decisões de design não confirmadas não geram tarefas automáticas.
