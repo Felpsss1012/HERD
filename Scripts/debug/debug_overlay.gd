@@ -111,22 +111,40 @@ func _refresh() -> void:
 	var lines: PackedStringArray = [
 		"HERD — diagnóstico (F3)",
 		"Estado: %s" % state_name,
-		"Velocidade: %.2f u/s (alvo %.2f)" % [
-			horizontal_speed, _player.get_target_horizontal_speed()
-		],
+		(
+			"Velocidade: %.2f u/s (alvo %.2f)"
+			% [horizontal_speed, _player.get_target_horizontal_speed()]
+		),
 		"No chão: %s" % _yes_no(_player.is_on_floor()),
-		"Shift físico: %s | ação sprint: %s" % [
-			_yes_no(Input.is_physical_key_pressed(KEY_SHIFT)),
-			_yes_no(Input.is_action_pressed(&"sprint")),
-		],
-		"Ctrl físico: %s | ação crouch: %s" % [
-			_yes_no(Input.is_physical_key_pressed(KEY_CTRL)),
-			_yes_no(Input.is_action_pressed(&"crouch")),
-		],
-		"Espaço físico: %s | ação dodge: %s" % [
-			_yes_no(Input.is_physical_key_pressed(KEY_SPACE)),
-			_yes_no(Input.is_action_pressed(&"dodge")),
-		],
+		"Altura colisor: %.2f" % _player.get_collider_height(),
+		(
+			"Agachado físico: %s | forçado: %s"
+			% [
+				_yes_no(_player.is_physically_crouched()),
+				_yes_no(_player.is_forced_crouched()),
+			]
+		),
+		(
+			"Shift físico: %s | ação sprint: %s"
+			% [
+				_yes_no(Input.is_physical_key_pressed(KEY_SHIFT)),
+				_yes_no(Input.is_action_pressed(&"sprint")),
+			]
+		),
+		(
+			"Ctrl físico: %s | ação crouch: %s"
+			% [
+				_yes_no(Input.is_physical_key_pressed(KEY_CTRL)),
+				_yes_no(Input.is_action_pressed(&"crouch")),
+			]
+		),
+		(
+			"Espaço físico: %s | ação dodge: %s"
+			% [
+				_yes_no(Input.is_physical_key_pressed(KEY_SPACE)),
+				_yes_no(Input.is_action_pressed(&"dodge")),
+			]
+		),
 		"Esquiva disponível: %s" % _yes_no(_player.can_dodge()),
 		"Cooldown: %.2f s" % cooldown_remaining,
 	]

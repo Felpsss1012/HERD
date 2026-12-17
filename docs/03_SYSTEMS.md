@@ -1,7 +1,7 @@
 # 03 — Sistemas (SYSTEMS)
 
 > **Legenda de status:** `CONFIRMADO` · `PROPOSTO` · `PENDENTE` · `IMPLEMENTADO` · `PARCIAL` · `PENDENTE_IMPL`.
-> Estado após TAREFA 007.3: **LOC-001 implementada e validada manualmente**; locomoção com **333 verificações nos validadores + 5 testes GUT (115 asserções)**. LOC-002 e sistemas avançados de gameplay continuam **não implementados**.
+> Estado após TAREFA 007.5 (LOC-002): **LOC-001 implementada e validada manualmente**. **LOC-002 (agachamento físico) implementada, validada por testes automatizados e com validação manual aprovada pelo usuário**. Regressão automatizada: **333/333 verificações nos 4 validadores + 14 testes GUT / 200 asserções** (inclui 9 testes LOC-002 / 85 asserções). Sistemas avançados de gameplay continuam **não implementados**.
 
 ---
 
@@ -16,11 +16,11 @@
 | Cena de teste 3D (chão, sol, ambiente, player) | `Scenes/world_test.tscn` | Pré-existente | `IMPLEMENTADO` — preservada |
 | Cadeia de inicialização + geometria de referência + paredes visíveis | `Scenes/core/main.tscn` | TAREFA 001; ampliado TAREFA 002 | `IMPLEMENTADO` |
 | Mapa de input (`move_*`, `interact`, `sprint`, `crouch`, `dodge`) | `project.godot` | TAREFA 001; ampliado TAREFA 003 | `IMPLEMENTADO` |
-| Painel de diagnóstico F3 (somente debug, somente leitura) | `Scripts/debug/debug_overlay.gd` | TAREFA 003.2 | `IMPLEMENTADO` |
-| Arena de testes de locomoção (rampas, plataforma, borda de queda e F3) | `Scenes/debug/locomotion_test_arena.tscn` | TAREFA 007.2 | `IMPLEMENTADO` — infraestrutura de teste |
+| Painel de diagnóstico F3 (somente debug, somente leitura; inclui postura física LOC-002) | `Scripts/debug/debug_overlay.gd` | TAREFA 003.2; LOC-002 TAREFA 007.5 | `IMPLEMENTADO` |
+| Arena de testes de locomoção (rampas, plataforma, borda de queda, F3, CrouchGate) | `Scenes/debug/locomotion_test_arena.tscn` | TAREFA 007.2; LOC-002 TAREFA 007.5 | `IMPLEMENTADO` — infraestrutura de teste |
 | Geometria reutilizável de rampa (malha e colisão côncava) | `Scripts/debug/ramp_geometry.gd` | TAREFA 007.2.2 | `IMPLEMENTADO` — infraestrutura de teste |
 | Validação automatizada (fundação, protótipo, locomoção, rampas) | `tests/validate_*.gd` | TAREFAS 001/002/003/007.2.2 | `IMPLEMENTADO` |
-| Testes comportamentais de integração (GUT 9.6.1) | `tests/gut/` | TAREFA 007.2.2 | `IMPLEMENTADO` |
+| Testes comportamentais de integração (GUT 9.6.1) | `tests/gut/` | TAREFA 007.2.2; LOC-002 TAREFA 007.5 | `IMPLEMENTADO` (14 testes, 200 asserções) |
 
 ---
 
@@ -45,11 +45,46 @@ Valores do protótipo, sujeitos a balanceamento (`@export` em `Scripts/player.gd
 - Esquiva sem invulnerabilidade (LOC-003 preservado) e sem estado `RECOVERY` separado.
 - Tentativas durante ativo/recuperação/cooldown ignoradas, não reiniciam timer, não entram em fila; segurar Espaço não dispara novas esquivas.
 - **LOC-001** (esquiva somente no chão) está **IMPLEMENTADO** e validado automatizada e manualmente; tentativas no ar são rejeitadas sem efeitos colaterais.
-- Caso H (Alternativa A): esquiva iniciada legitimamente no chão continua até o fim normal da fase ativa ao cruzar uma borda; a gravidade permanece ativa, recuperação/cooldown são preservados e novas esquivas ficam bloqueadas no ar.
-- **LOC-002** (redução física de altura no agachamento) permanece **PENDENTE_IMPL**.
-- Arena de testes: `Scenes/debug/locomotion_test_arena.tscn`, executável com F6; diagnóstico pelo painel F3.
-- A geometria de rampas da arena (`Scripts/debug/ramp_geometry.gd`) é **infraestrutura de teste**, não padrão artístico ou arquitetural definitivo para os mapas do HERD.
-- Regressão atual: 333/333 verificações nos quatro validadores + 5 testes GUT com 115 asserções.
+- Caso H (Alternativa A, LOC-001): esquiva iniciada legitimamente no chão continua até o fim normal da fase ativa ao cruzar uma borda; a gravidade permanece ativa, recuperação/cooldown são preservados e novas esquivas ficam bloqueadas no ar.
+- **LOC-002** (redução física de altura no agachamento) está **IMPLEMENTADO**, validado por testes automatizados e com validação manual aprovada pelo usuário (ver seção 1.2).
+- Arena de testes: `Scenes/debug/locomotion_test_arena.tscn`, executável com F6; diagnóstico pelo painel F3. Inclui `CrouchGate` (infraestrutura de teste) para validar passagem agachada.
+- A geometria de rampas da arena (`Scripts/debug/ramp_geometry.gd`) e o `CrouchGate` são **infraestrutura de teste**, não padrão artístico ou arquitetural definitivo para os mapas do HERD.
+- Regressão automatizada atual: **333/333** verificações nos quatro validadores + **14 testes GUT / 200 asserções** (LOC-002: 9 testes / 85 asserções).
+
+---
+
+## 1.2. Agachamento Físico (LOC-002) — Parâmetros e Comportamento
+
+Valores/configuração (`@export` em `Scripts/player.gd`, sujeito a balanceamento; TAREFA 007.5):
+
+| Parâmetro | Valor |
+|---|---:|
+| Altura do colisor em pé (`standing_collider_height`) | 1,2 |
+| Altura do colisor agachado (`crouch_collider_height`, Decisão A) | 0,9 |
+| Largura/profundidade do colisor | 0,6 × 0,6 |
+| Transição de postura (Decisão B) | Instantânea, no mesmo frame de física (antes de `move_and_slide`) |
+| Recurso de forma | `BoxShape3D` separado por instância (não muta recurso compartilhado) |
+
+**Diferença entre estado lógico e postura física (Decisão H = separate):**
+- `movement_state` (`MovementState`) permanece o estado lógico/animação (IDLE/WALK/RUN/CROUCH/DODGE).
+- Postura física é independente e exposta por indicadores somente leitura: `is_physically_crouched()`, `is_forced_crouched()`, `get_collider_height()`.
+- Em movimento forçado agachado (sem Ctrl, mas sem espaço para levantar), o estado lógico resolve como `CROUCH` para manter velocidade/animação coerentes (2,0 u/s). Em repouso forçado, o estado lógico pode ser `IDLE` com a flag física ativa (F3 mostra ambos).
+
+**Regras de permanência forçada e levantamento (Decisões C/D):**
+- C (stay): ao soltar Ctrl sob obstáculo baixo, o personagem permanece fisicamente agachado enquanto não houver espaço para levantar (sem overlap/teleporte).
+- D (auto): ao recuperar espaço suficiente, levanta automaticamente se Ctrl não estiver pressionado; se Ctrl estiver pressionado, permanece agachado.
+- Verificação de espaço: consulta `PhysicsDirectSpaceState3D.intersect_shape` com sonda de headroom reutilizada (máscara do corpo, exclui o próprio RID). Consulta usada ao tentar levantar / quando forçado com Ctrl solto (não a cada frame sem necessidade).
+
+**Pés ancorados:** a troca de forma/posição do `CollisionShape3D` mantém o fundo do colisor no mesmo `y` local/global (pés preservados). Nó `CollisionShape3D` preservado (escala unitária).
+
+**Esquiva / queda / aterrissagem (Decisões E/F/G, preservando LOC-001/003/004):**
+- E (allow): pode iniciar esquiva estando agachado, desde que LOC-001 seja satisfeita (no chão, sem cooldown/recuperação/ativo). Sem invulnerabilidade (LOC-003).
+- F (keep): durante a esquiva (fase ativa e recuperação) a postura física atual é mantida; não agacha/levanta automaticamente. Troca de postura só é avaliada no chão e fora de esquiva ativa/recuperação.
+- G (keep): durante queda mantém a postura física atual; sem levantar no ar e sem alterar gravidade. Ao aterrissar, reavalia levantamento somente no chão, com espaço livre e sem Ctrl pressionado (aplica C/D).
+- LOC-001/Caso H preservados: esquiva só inicia no chão; esquiva iniciada no chão continua ao cruzar borda; sem nova esquiva no ar; cooldown/recovery preservados.
+
+**Arena / CrouchGate (infraestrutura de teste):**
+- `CrouchGate` em `Scenes/debug/locomotion_test_arena.tscn` (posição local `(-8, 0, 5)`, área plana, afastado das rampas): dois pilares + barra baixa (`LowBar`) com vão livre de **1,0 m** (base em 0, topo do vão em 1,0). Bloqueia passagem em pé (1,2) e permite passagem agachado (0,9). Não é padrão de mapa.
 
 ---
 
@@ -168,7 +203,7 @@ Os itens abaixo decorrem dos pilares confirmados em `docs/01_GAME_DESIGN.md`. Ne
 | Item | Status | Observação |
 |---|---|---|
 | LOC-001 — esquiva somente no chão | `IMPLEMENTADO` | Validado automatizada e manualmente; Caso H Alternativa A; change OpenSpec arquivada |
-| LOC-002 — agachamento reduz altura física (colisor) | `PENDENTE_IMPL` | Velocidade já implementada; via OpenSpec |
+| LOC-002 — agachamento reduz altura física (colisor) | `IMPLEMENTADO` | Velocidade já implementada (TAREFA 003). Altura física 0,9 m (Decisão A), transição instantânea (B), stay/auto sob obstáculo (C/D), esquiva agachada permitida/mantém postura (E/F), queda mantém postura (G), estado lógico separado da postura física (H). Validado por testes automatizados e validação manual aprovada pelo usuário. |
 | LOC-003 — esquiva sem invulnerabilidade | `CONFIRMADO` | Nenhuma invulnerabilidade introduzida; preservado para combate |
 | LOC-004 — cooldown anti-spam (1,5 s) | `IMPLEMENTADO` | Validado (TAREFA 003.2) |
 | Refinar estado `DODGE` durante recuperação (avaliar `RECOVERY`) | `PENDENTE` | TAREFA 009 |

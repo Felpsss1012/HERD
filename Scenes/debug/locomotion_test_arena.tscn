@@ -77,6 +77,18 @@ size = Vector3(6, 0.05, 0.25)
 [sub_resource type="BoxShape3D" id="Shape_edge_marker"]
 size = Vector3(6, 0.05, 0.25)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_CrouchPillar"]
+size = Vector3(0.6, 1.5, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_CrouchPillar"]
+size = Vector3(0.6, 1.5, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_CrouchBar"]
+size = Vector3(0.6, 0.5, 2.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_CrouchBar"]
+size = Vector3(0.6, 0.5, 2.6)
+
 [node name="LocomotionTestArena" type="Node3D"]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
@@ -117,6 +129,45 @@ surface_material_override/0 = SubResource("Mat_platform")
 
 [node name="Collision" type="CollisionShape3D" parent="Geometry/ElevatedPlatform"]
 shape = SubResource("Shape_platform")
+
+[node name="CrouchGate" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 5)
+
+[node name="LeftPillar" type="StaticBody3D" parent="CrouchGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -1.1)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CrouchGate/LeftPillar"]
+shape = SubResource("BoxShape3D_CrouchPillar")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CrouchGate/LeftPillar"]
+mesh = SubResource("BoxMesh_CrouchPillar")
+surface_material_override/0 = SubResource("Mat_obstacle")
+
+[node name="RightPillar" type="StaticBody3D" parent="CrouchGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 1.1)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CrouchGate/RightPillar"]
+shape = SubResource("BoxShape3D_CrouchPillar")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CrouchGate/RightPillar"]
+mesh = SubResource("BoxMesh_CrouchPillar")
+surface_material_override/0 = SubResource("Mat_obstacle")
+
+[node name="LowBar" type="StaticBody3D" parent="CrouchGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CrouchGate/LowBar"]
+shape = SubResource("BoxShape3D_CrouchBar")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CrouchGate/LowBar"]
+mesh = SubResource("BoxMesh_CrouchBar")
+surface_material_override/0 = SubResource("Mat_ramp")
+
+[node name="Label3D" type="Label3D" parent="CrouchGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+pixel_size = 0.01
+billboard = 1
+text = "CrouchGate vao livre 1.0m"
 
 [node name="EdgeMarker" type="StaticBody3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 3.03, -8.6)

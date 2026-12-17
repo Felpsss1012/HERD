@@ -337,16 +337,46 @@ Aprovados: caminhada; ativação de Shift antes e depois de WASD; agachamento; a
 
 ---
 
+## TAREFA 007.5 — LOC-002 agachamento físico — `CONFIRMADO` (automatizado + validação manual aprovada pelo usuário, 16/12/2026)
+
+### Implementação (estado real no working tree; sem commit/push)
+- `Scripts/player.gd`: postura física de agachamento (LOC-002). Colisor em pé 1,2 m / agachado 0,9 m (Decisão A), largura/profundidade 0,6. Transição instantânea no mesmo frame de física (B). `BoxShape3D` separado por instância (sem mutar recurso compartilhado); nó `CollisionShape3D` preservado; pés ancorados (bottom constante).
+- Estado lógico (`MovementState`) separado da postura física (H). API somente leitura: `is_physically_crouched()`, `is_forced_crouched()`, `get_collider_height()`.
+- Regras C/D: soltar Ctrl sob obstáculo baixo mantém agachado (stay, sem overlap/teleporte); ao recuperar espaço levanta automaticamente se Ctrl não estiver pressionado (auto). Verificação por `PhysicsDirectSpaceState3D.intersect_shape` com sonda de headroom reutilizada (máscara do corpo, exclui RID próprio).
+- Regras E/F/G: esquiva permitida agachado se LOC-001 satisfeita (E); durante esquiva mantém postura atual (F); queda/aterrissagem mantêm postura e reavaliam no chão (G). Sem alterar gravidade, sem invulnerabilidade, LOC-001/003/004 preservadas.
+- `Scripts/debug/debug_overlay.gd`: F3 exibe altura do colisor, agachado físico e forçado.
+- `Scenes/debug/locomotion_test_arena.tscn`: `CrouchGate` adicionado (infraestrutura de teste), posição local `(-8, 0, 5)`, vão livre 1,0 m (base 0, topo do vão 1,0), barra baixa em y=1,25 (altura 0,5) — bloqueia em pé (1,2) e permite agachado (0,9). Não é padrão de mapa.
+- `tests/gut/test_loc002_crouch.gd` (+ `.uid`): 9 testes comportamentais/estruturais LOC-002.
+
+### Decisões A–H (significados preservados)
+- A=0.9 m, B=instant, C=stay, D=auto, E=allow, F=keep, G=keep, H=separate (detalhe em `docs/05_DECISIONS.md` D-034 e `openspec/changes/implement-physical-crouch/design.md`).
+
+### Validação automatizada (evidência reportada pelo usuário; não reexecutada nesta etapa final)
+- GUT: **14/14 testes, 200 assertions**.
+- Testes LOC-002: **9/9, 85 assertions**.
+- Quatro validadores: **aprovados** (regressão de referência 333/333 verificações, conforme docs/estado anterior).
+- OpenSpec: `openspec validate implement-physical-crouch --json` **válido** (revalidado nesta etapa final).
+- `git diff --check`: **aprovado**.
+
+### Validação manual
+- **Aprovada pelo usuário** (2026-12-16): agachar/levantar, passagem sob `CrouchGate` agachado e bloqueio em pé, soltar Ctrl sob obstáculo (stay) e levantar ao sair (auto), rampa agachado, esquiva agachada, queda/aterrissagem agachado, conferência do F3/input real.
+
+### Limitações / pendências
+- `gdformat`/`gdlint`: **indisponíveis no ambiente** (limitação registrada; não executados).
+- Change OpenSpec arquivada nesta finalização (ver commit/histórico).
+
+---
+
 ## Estado Atual da Implementação (resumo)
 
 | Sistema | Estado | Verificações |
 |---|---|---|
 | Fundação (cena, input, recursos) | `IMPLEMENTADO` | 28 |
 | Protótipo personagem 2D/3D | `IMPLEMENTADO` | 42 |
-| Locomoção (8 dir, corrida, agachamento, esquiva, cooldown, F3, LOC-001) | `IMPLEMENTADO` | 210 |
+| Locomoção (8 dir, corrida, agachamento, esquiva, cooldown, F3, LOC-001, LOC-002 físico) | `IMPLEMENTADO` | 210 (locomoção) |
 | Rampas da arena de locomoção | `IMPLEMENTADO` | 53 |
 | **Total dos validadores** | — | **333** |
-| Testes GUT (5 testes) | `IMPLEMENTADO` | 115 asserções |
+| Testes GUT (14 testes) | `IMPLEMENTADO` | 200 asserções (LOC-002: 9/85) |
 | Furtividade | `PENDENTE_IMPL` | — |
 | Combate ambiental | `PENDENTE_IMPL` | — |
 | Transformação regional | `PENDENTE_IMPL` | — |
@@ -357,8 +387,7 @@ Aprovados: caminhada; ativação de Shift antes e depois de WASD; agachamento; a
 
 ## Próximas Tarefas Imediatas (ver `04_ROADMAP.md`)
 
-1. **TAREFA 007 (LOC-002)** — redução física da altura do colisor no agachamento via OpenSpec
-2. **TAREFA 008** — desempenho gráfico, exportação Windows/Linux e validação Linux
-3. **TAREFA 008.1** — padronização artística e integração dos sprites do protagonista
-4. Refinamento do estado `DODGE` durante recuperação
-5. Avaliação da distância efetiva da esquiva
+1. **TAREFA 008** — desempenho gráfico, exportação Windows/Linux e validação Linux
+2. **TAREFA 008.1** — padronização artística e integração dos sprites do protagonista
+3. Refinamento do estado `DODGE` durante recuperação
+4. Avaliação da distância efetiva da esquiva

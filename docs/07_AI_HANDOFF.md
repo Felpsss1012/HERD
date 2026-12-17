@@ -9,9 +9,10 @@
 - Posição canônica: `WorldTest/Player/CharacterBody3D` (D-016). Raiz `Player` = agrupador/spawn.
 - Câmera ativa: `Scripts/follow_camera.gd` (dist 7, pitch 35°, yaw 0). `OverviewCamera` inativa (reserva).
 - Scripts-chave: `Scripts/player.gd`, `Scripts/player_visual.gd`, `Scripts/follow_camera.gd`, `Scripts/debug/debug_overlay.gd` (F3), `Scripts/debug/ramp_geometry.gd` (infraestrutura de teste).
-- Locomoção `IMPLEMENTADO` e validada: WALK/RUN/CROUCH/DODGE, 8 orientações, cooldown 1,5 s, sem salto. LOC-001 implementada e validada manualmente; LOC-002 pendente.
-- Regressão de referência: 333/333 verificações nos quatro validadores + 5 testes GUT (115 asserções).
-- Arena de testes: `Scenes/debug/locomotion_test_arena.tscn` (F6); diagnóstico pelo painel F3. Rampas são infraestrutura de teste, não padrão definitivo de mapas.
+- Locomoção `IMPLEMENTADO`: WALK/RUN/CROUCH/DODGE, 8 orientações, cooldown 1,5 s, sem salto. LOC-001 implementada e validada manualmente. LOC-002 (postura física do agachamento) implementada, validada por testes automatizados e com **validação manual aprovada pelo usuário**.
+- LOC-002 (resumo): colisor 1,2 m (pé) / 0,9 m (agachado, A); transição instantânea (B); stay/auto sob obstáculo (C/D); esquiva agachada permitida e mantém postura (E/F); queda mantém postura (G); estado lógico separado da postura física (H). API: `is_physically_crouched()`, `is_forced_crouched()`, `get_collider_height()`. F3 exibe altura/postura/forçado.
+- Regressão automatizada de referência: **333/333** verificações nos 4 validadores + **14 testes GUT / 200 asserções** (LOC-002: 9 testes / 85 asserções). `gdformat`/`gdlint` indisponíveis no ambiente (limitação).
+- Arena de testes: `Scenes/debug/locomotion_test_arena.tscn` (F6); diagnóstico pelo painel F3. Inclui `CrouchGate` (vão livre 1,0 m, posição local arena `(-8, 0, 5)`, infraestrutura de teste) para validar passagem agachada. Rampas/CrouchGate são infraestrutura de teste, não padrão definitivo de mapas.
 
 ## Ferramentas e política (obrigatória)
 - OpenCode v2.4.5; OpenSpec v2.3.0 (`spec-driven`); RTK 1.3.0 integrado (hook comprovado; ganho histórico 17,3%, não garantia total).
@@ -21,23 +22,23 @@
 
 ## Git / base
 - `main` em `154882f` (`docs: consolidate HERD game design and visual production planning`), alinhado a `origin/main`.
-- Working tree (TAREFA 007.3, sem commit/push): implementação da LOC-001, GUT 9.6.1 (`addons/gut/`), arena/rampas, validadores e testes GUT, docs atualizados, `openspec/specs/player-dodge/spec.md` e change arquivada em `openspec/changes/archive/2026-12-06-restrict-dodge-to-ground/`.
+- Working tree: alterações LOC-002 prontas para commit/push autorizado (código, cena, teste GUT, docs, change OpenSpec arquivada nesta finalização).
 - Não versionar: `test_output.txt`, `tests/debug_test*.gd*`, `sprites.md` (ver `.gitignore`).
 
 ## Estado de implementação
-- Implementado: fundação, protótipo 2.5D, locomoção/8 direções/cooldown/F3, LOC-001 (esquiva somente no chão, incluindo Caso H), arena de testes/rampas, testes GUT, OpenSpec, RTK+router config projeto, consolidação GDD v1.1 (docs).
-- Não implementado: LOC-002, interação, furtividade, transformação regional, combate ambiental, salvamento/checkpoints, diálogos/moralidade, inventário/progressão, capítulos jogáveis.
+- Implementado: fundação, protótipo 2.5D, locomoção/8 direções/cooldown/F3, LOC-001 (esquiva somente no chão, incluindo Caso H), LOC-002 (agachamento físico, A–H; validação manual aprovada), arena de testes/rampas/CrouchGate, testes GUT, OpenSpec, RTK+router config projeto, consolidação GDD v1.1 (docs).
+- Não implementado: interação, furtividade, transformação regional, combate ambiental, salvamento/checkpoints, diálogos/moralidade, inventário/progressão, capítulos jogáveis.
 
 ## Restrições fundamentais
 - Arte final humana; IA só referência/programação. Sem salto. Sem arte final por IA.
 - Não inventar decisões de design. Não commitar/push sem autorização.
-- Tarefa 007.3 é documental/OpenSpec: não alterar gameplay, cenas, assets ou testes.
+- Não arquivar a change LOC-002 nem executar commit/push nesta etapa.
 
 ## Pendências imediatas
-1. Validar e commitar/pushar a consolidação da LOC-001, da arena e da change OpenSpec (autorização pendente).
-2. **Próxima etapa:** **LOC-002** — redução física da altura do colisor durante o agachamento, via OpenSpec.
-3. TAREFA 008: validação gráfica/desempenho + exportação/validação Windows/Linux.
-4. TAREFA 008.1: padronização artística e atualização dos sprites do protagonista.
+1. TAREFA 008: validação gráfica/desempenho + exportação/validação Windows/Linux.
+2. TAREFA 008.1: padronização artística e atualização dos sprites do protagonista.
+3. Refinamento do estado `DODGE` durante recuperação.
+4. Avaliação da distância efetiva da esquiva.
 
 ## Limitação da fonte (registrar)
 - Consolidação usou `docs/01_GAME_DESIGN.md` do commit `c8c63f9` como fonte histórica disponível no repositório. O pacote externo integral não foi consultado diretamente; não declarar equivalência absoluta com documentos externos não comparados.
