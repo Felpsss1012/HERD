@@ -114,9 +114,14 @@ var _standing_shape_position: Vector3 = Vector3.ZERO
 var _crouch_shape_position: Vector3 = Vector3.ZERO
 var _headroom_shape: BoxShape3D
 var _headroom_query: PhysicsShapeQueryParameters3D
+## Resultado reutilizado da sonda de espaço (API non-allocating do Godot 4.8).
+var _headroom_result: PhysicsIntersectShapeResult3D
 
 @onready var _collision_shape: CollisionShape3D = $CollisionShape3D
 
+
+func _enter_tree() -> void:
+	add_to_group("player")
 
 func _ready() -> void:
 	_check_transform_integrity()
@@ -165,6 +170,8 @@ func _setup_crouch_shapes() -> void:
 	_headroom_query.collide_with_bodies = true
 	_headroom_query.collide_with_areas = false
 	_headroom_query.exclude = [get_rid()]
+	_headroom_result = PhysicsIntersectShapeResult3D.new()
+	_headroom_result.max_intersections = 1
 
 
 func _update_headroom_shape() -> void:
@@ -478,7 +485,7 @@ func _apply_standing_posture() -> void:
 func _has_stand_clearance() -> bool:
 	if not _is_physically_crouched:
 		return true
-	if _headroom_shape == null or _headroom_query == null:
+	if _headroom_shape == null or _headroom_query == null or _headroom_result == null:
 		return true
 	var space_state := get_world_3d().direct_space_state
 	if space_state == null:
@@ -494,11 +501,11 @@ func _has_stand_clearance() -> bool:
 		_standing_shape_position.z
 	)
 	_headroom_query.transform = global_transform * Transform3D(Basis.IDENTITY, local_center)
-	_headroom_query.exclude = [get_rid()]
 	# margin pequena ajuda estabilidade numérica.
 	_headroom_query.margin = 0.001
-	var hits := space_state.intersect_shape(_headroom_query, 1)
-	return hits.is_empty()
+	# GODOT 4.8: consulta non-allocating (resultado reutilizado; sem Array/Dictionary por passo).
+	var blocked := space_state.intersect_shape_into(_headroom_query, _headroom_result)
+	return not blocked
 
 
 ## Proteção contra escalas herdadas incorretas na hierarquia do personagem.

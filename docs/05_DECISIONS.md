@@ -9,7 +9,7 @@
 
 | ID | Decisão | Status | Justificativa / Origem |
 |---|---|---|---|
-| D-001 | Godot 4.6.x como versão do projeto (instalada: 4.6.2) | `CONFIRMADO` | `project.godot` já exigia 4.6; a instalada é patch compatível. Nenhuma migração feita. |
+| D-001 | Godot 4.8.x como versão do projeto (migrada de 4.6.x em 18/12/2026) | `CONFIRMADO` | `config/features` atualizado para `"4.8"`; 4.8 Stable validada em headless; 4.6.2 mantida instalada. |
 | D-002 | Renderizador Forward+ | `CONFIRMADO` | Já configurado em `project.godot`; não alterado. |
 | D-003 | Motor de física Jolt 3D | `CONFIRMADO` | Já configurado em `project.godot`; não alterado. |
 | D-004 | Manter caixa maiúscula das raízes (`Assets/`, `Scenes/`, `Scripts/`) e criar subpastas dentro delas | `PROPOSTO` | Windows é case-insensitive: criaria conflito com Linux (alvo). Evita alterar referências existentes. Normalização para minúsculas = `PENDENTE`. |
@@ -37,6 +37,8 @@
 | D-032 | Game Design v1.1 consolidado integralmente (narrativa, sistemas, arte, checklists, paletas) | `CONFIRMADO` (TAREFA 006.2) | Decisões confirmadas transferidas para `01_GAME_DESIGN.md`, `08_ART_DIRECTION.md`, `09_SPRITE_CHECKLIST.md`, `10_TILESET_CHECKLIST.md`, `11_COLOR_PALETTES.md`. Sugestões do checklist artístico mantidas como `CANDIDATO`/`DEPENDENTE`. Consolidação usou `docs/01_GAME_DESIGN.md` do commit `c8c63f9` como fonte histórica disponível no repositório; pacote externo integral não consultado diretamente. ID atribuído acima do maior ID do commit base (D-030). |
 | D-033 | Caso H da LOC-001: esquiva iniciada no chão ao cruzar borda de plataforma | `CONFIRMADO` (TAREFA 007.2) | Alternativa A aprovada pelo usuário: a fase ativa continua até o término normal; a gravidade permanece ativa; recuperação e cooldown são preservados; nenhuma nova esquiva é permitida no ar. |
 | D-034 | LOC-002 (agachamento físico): decisões A–H aprovadas, implementadas e validadas manualmente | `CONFIRMADO` (TAREFA 007.5) | Decisões aprovadas (significados preservados): **A=0.9 m** (altura colisor agachado; provisória/configurável); **B=instant** (transição instantânea no mesmo frame de física); **C=stay** (soltar Ctrl sob obstáculo baixo mantém agachado sem overlap/teleporte); **D=auto** (recupera espaço → levanta automaticamente se Ctrl não pressionado; se Ctrl pressionado permanece agachado); **E=allow** (pode iniciar esquiva agachado se LOC-001 satisfeita; sem nova restrição); **F=keep** (durante esquiva mantém postura física atual; não agacha/levanta automaticamente); **G=keep** (queda/aterrissagem mantém postura; sem levantar no ar; reavalia no chão com espaço livre e sem Ctrl); **H=separate** (estado lógico separado da postura física; indicadores `is_physically_crouched`/`is_forced_crouched`/altura; movimento forçado agachado resolve como CROUCH 2,0 u/s). Preserva LOC-001/003/004. Evidência automatizada: 4 validadores 333/333 + 14 testes GUT/200 asserções (LOC-002 9/85). Validação manual: aprovada pelo usuário. |
+| D-035 | Migração para Godot 4.8 Stable: `config/features` → `"4.8"` e sonda de headroom (`player.gd::_has_stand_clearance`) usando `PhysicsDirectSpaceState3D.intersect_shape_into()` com `PhysicsIntersectShapeResult3D` reutilizado (`max_intersections = 1`) | `CONFIRMADO` (18/12/2026) | API non-allocating nativa da 4.8 (elimina `Array`/`Dictionary` por passo quando agachado sob obstáculo/tentando levantar), mesma semântica do `intersect_shape(..., 1)`. Nenhuma cena/script removido ou recriado; normalizações automáticas de cenas/imports/GUT feitas pelo editor 4.8 foram revertidas para manter diff mínimo e GUT 9.6.1 intacto. Exige Godot 4.8+. Working tree sem commit/push. |
+| D-036 | Manter GUT 9.6.1 e Godot Editor MCP `2026.12.11` sem substituição | `CONFIRMADO` (18/12/2026) | Instrução explícita de não remover/substituir addons. GUT 9.6.1 testado via CLI na 4.8 (14/14, 200 asserções, exit 0), mas declara suporte oficial só até 4.6.x e o editor alerta para atualizar a 9.7.1 (decisão `PENDENTE` na tabela abaixo). |
 
 ---
 
@@ -79,6 +81,7 @@
 - Arte final gerada por IA (proibido — apenas referências/programação).
 - Desenvolvimento de roteador próprio como requisito obrigatório para continuar o HERD.
 - Normalização de pastas para minúsculas (D-004 permanece `PROPOSTO`).
+- Adoção de recursos 4.8 sem caso de uso/benefício comprovado (`Trail3D`, `AnimationNodeObservers`, texture streaming, `RigidBody.get_velocity_at_position`, contact shadows); apenas a consulta non-allocating de headroom foi adotada (D-035).
 - Definição final de: resolução sprites, frames por animação, quais personagens usam 8 direções completas vs. espelhamento, renderizador definitivo, perfis gráficos, sombras, pipeline artístico, licenças assets.
 
 ---
@@ -122,3 +125,5 @@
 | **Técnico** | Salvamento manual: persistência estado completo (cenário, inimigos, transformações, missões) | GDD §9 |
 | **Técnico** | Normalização pastas para minúsculas (D-004) | D-004 |
 | **Técnico** | Driver Linux / Vulkan validação | `02_TECHNICAL_ARCHITECTURE.md` |
+| **Técnico** | Atualizar GUT 9.6.1 → 9.7.1 (suporte oficial a Godot 4.7–4.99; 9.6.1 valida só até 4.6.x e alerta no editor 4.8) | `02_TECHNICAL_ARCHITECTURE.md`, D-036 |
+| **Arte/Técnico** | Avaliar contact shadows (Forward+) e demais recursos 4.8 (ver §8 de `02_TECHNICAL_ARCHITECTURE.md`) com validação visual/desempenho | `02_TECHNICAL_ARCHITECTURE.md` |

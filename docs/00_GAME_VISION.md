@@ -123,3 +123,5 @@
 | `docs/09_SPRITE_CHECKLIST.md` | Checklist detalhado de sprites por personagem/tipo |
 | `docs/10_TILESET_CHECKLIST.md` | Checklist de tilesets, materiais, meshes 3D, biomas, mapas |
 | `docs/11_COLOR_PALETTES.md` | Paletas de cores por bioma/tema (sugestões iniciais) |
+| `docs/12_PROJECT_STATE.md` | Status do projeto atualmente |
+| `docs/13_SESSION_PROTOCOL.md` | Norma permanente de execução e continuidade entre sessões e agentes de IA. |

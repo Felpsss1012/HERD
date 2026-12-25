@@ -2,7 +2,7 @@
 
 > **Legenda de status:** `CONFIRMADO` · `PROPOSTO` · `PENDENTE`.
 > Registro das tarefas executadas e da auditoria correspondente.
-> Atualizado após TAREFA 006.2 (consolidação integral do Game Design).
+> Atualizado após migração para Godot 4.8 Stable (18/12/2026).
 
 ---
 
@@ -367,10 +367,59 @@ Aprovados: caminhada; ativação de Shift antes e depois de WASD; agachamento; a
 
 ---
 
+## Migração Godot 4.6.2 → 4.8 Stable — `CONFIRMADO` (18/12/2026)
+
+### Escopo e preservação
+- Migração de compatibilidade para Godot 4.8 Stable (`4.8.stable.official.6b1d9928d`, win64), validada em headless com binário em `C:\Users\felip\AppData\Local\Temp\opencode\godot48\`; Godot 4.6.2 mantida instalada.
+- Nenhuma cena, script, recurso, shader, textura, tileset ou configuração foi recriado, removido ou substituído; sem commit/push; alterações preexistentes do working tree preservadas (inclusive `project.godot` com `res://addons/godot_mcp/plugin.cfg` habilitado e não rastreados `.opencode/skills/`, `addons/godot_mcp/`, `opencode.json`).
+- Godot 4.8, ao abrir/importar com editor, reescreveu automaticamente cenas, `.import` e arquivos do addon GUT (incluindo `check_for_update.tscn`) com normalização de serialização/UIDs; essas alterações não eram necessárias e foram revertidas, mantendo o diff mínimo e o GUT 9.6.1 intacto.
+
+### Alterações aplicadas
+- `project.godot`: `config/features` `"4.6"` → `"4.8"` (diff de 2 linhas, incluindo a linha pré-existente de plugins).
+- `Scripts/player.gd`: `_has_stand_clearance()` migrada de `PhysicsDirectSpaceState3D.intersect_shape(_headroom_query, 1)` para `intersect_shape_into(_headroom_query, _headroom_result)`, com `PhysicsIntersectShapeResult3D` criado em `_setup_crouch_shapes()` e reutilizado (`max_intersections = 1`). `exclude = [get_rid()]` configurado uma vez no setup da query reutilizada. Mesma semântica (true = há colisão → não pode levantar); elimina alocação de `Array`/`Dictionary` por passo de física na sonda. API exclusiva 4.8+ (D-035).
+- Documentação atualizada: `docs/02_TECHNICAL_ARCHITECTURE.md`, `docs/05_DECISIONS.md` (D-001, D-035, D-036 e pendências), `docs/06_PROGRESS.md`, `docs/07_AI_HANDOFF.md`, `openspec/config.yaml` (contexto para Godot 4.8).
+
+### Validação na Godot 4.8 (todas exit 0)
+| Verificação | Resultado |
+|---|---|
+| `--version` | `4.8.stable.official.6b1d9928d` |
+| `--check-only` scripts do jogo (`player.gd`, `player_visual.gd`, `follow_camera.gd`, `debug_overlay.gd`, `ramp_geometry.gd`) e `addons/godot_mcp/godot_mcp.gd` | PASSOU, sem erros de parse |
+| `validate_foundation.gd` | 28/28 |
+| `validate_character_prototype.gd` | 42/42 |
+| `validate_locomotion.gd` | 210/210 |
+| `validate_ramp_geometry.gd` | 53/53 |
+| Total dos validadores | 333/333 |
+| GUT `test_loc002_crouch.gd` | 9/9 testes, 85 asserções |
+| GUT `test_locomotion_arena.gd` | 5/5 testes, 115 asserções |
+| Total GUT | 14/14 testes, 200 asserções |
+| Cena principal `--headless --quit-after 90` | 90 quadros sem erros/avisos |
+| Editor `--headless --editor --quit` | exit 0; porém plugin GUT 9.6.1 gera `ERROR: Window 0 spawned at invalid position` (`gut_plugin.gd:39`) ao tentar abrir o diálogo de atualização em headless |
+
+Todas as validações foram repetidas após a alteração de `player.gd` e após reverter as normalizações automáticas. Limitação: headless não valida imagem, enquadramento, FPS, teclado físico real nem Linux/Vulkan; `gdformat`/`gdlint` seguem indisponíveis.
+
+### Plugins
+- **GUT 9.6.1**: funcional via CLI na 4.8 (14/14, 200 asserções), mas `addons/gut/versions.json` declara suporte até `4.6.999`; a CLI e o plugin emitem aviso recomendando GUT 9.7.1 (suporte `4.7`–`4.99`). Em editor headless o popup de atualização gera erro de janela. Addon não foi atualizado/substituído (D-036; aguarda autorização).
+- **Godot Editor MCP `2026.12.11`**: `godot_mcp.gd` passa `--check-only`; plugin carregou no editor/importação 4.8 sem erros observados (usa `EditorDock`/`add_dock()` em 4.6+ com fallback legado). Handlers usam `ClassDB.can_instantiate` (mudança 4.8: não considera mais scripts com `class_name`); não foi observado erro, mas a bridge WebSocket com o servidor MCP (`uvx godot-editor-mcp`) não foi exercitada nesta validação. Sem alterações no addon.
+
+### Oportunidades 4.8 avaliadas
+| Recurso 4.8 | Implementação atual / caso de uso | Decisão |
+|---|---|---|
+| `PhysicsDirectSpaceState3D.intersect_shape_into()` / `PhysicsIntersectShapeResult3D` | Sonda de headroom em `player.gd` (LOC-002) | **Adotado** (D-035): elimina alocação por passo; validado por 9 testes GUT LOC-002 + validadores |
+| Contact shadows em tela | Forward+; personagem 2D em 3D | **Não adotado / PROPOSTO**: pode melhorar ancoragem visual, mas altera aparência e desempenho em GPU integrada; exige validação visual e autorização |
+| `Trail3D` | Sem trilhas/rastro no protótipo | Não adotado (sem caso de uso) |
+| `AnimationNodeObservers` / Makima | Projeto usa `AnimatedSprite3D`/`SpriteFrames`, não `AnimationTree` | Não adotado (sem caso de uso) |
+| Texture streaming (Forward+/Mobile) | 5 spritesheets pequenas em pixel art; `nearest` | Não adotado (sem ganho real; complexidade/VRAM desproporcionais) |
+| `RigidBody.get_velocity_at_position()` | Nenhum `RigidBody` no protótipo | Não adotado (sem caso de uso) |
+| `ui_toggle_fullscreen` nativa (Alt+Enter) | Não havia fullscreen custom no projeto | Sem conflito; nenhuma ação necessária |
+| Normalização/upgrade automático do editor 4.8 | Cenas/imports/GUT reescritos ao abrir no editor | Revertido para manter diff mínimo; será reaplicado pelo editor quando o projeto for aberto/salvo em 4.8 |
+
+---
+
 ## Estado Atual da Implementação (resumo)
 
 | Sistema | Estado | Verificações |
 |---|---|---|
+| Engine | Godot 4.8 (`config/features`); 4.6.2 preservada instalada | `CONFIRMADO` (18/12/2026) |
 | Fundação (cena, input, recursos) | `IMPLEMENTADO` | 28 |
 | Protótipo personagem 2D/3D | `IMPLEMENTADO` | 42 |
 | Locomoção (8 dir, corrida, agachamento, esquiva, cooldown, F3, LOC-001, LOC-002 físico) | `IMPLEMENTADO` | 210 (locomoção) |
@@ -391,3 +440,4 @@ Aprovados: caminhada; ativação de Shift antes e depois de WASD; agachamento; a
 2. **TAREFA 008.1** — padronização artística e integração dos sprites do protagonista
 3. Refinamento do estado `DODGE` durante recuperação
 4. Avaliação da distância efetiva da esquiva
+5. Decidir sobre atualização do GUT 9.6.1 → 9.7.1 (suporte oficial 4.8; addon mantido intacto até autorização) e validar a bridge do Godot Editor MCP com servidor ativo

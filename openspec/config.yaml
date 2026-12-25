@@ -1,15 +1,15 @@
 schema: spec-driven
 
 context: |
-  Projeto HERD: jogo independente de fantasia sombria e terror religioso.
-  Engine Godot 4.6 com GDScript; ambientes 3D com personagens 2D em pixel art.
-  Plataformas: Windows e Linux. Meta: 30 FPS estáveis em hardware modesto
-  (Intel Core i5 11ª geração, 8 GB RAM, GPU Intel integrada).
-  Desenvolvimento incremental; preservar funcionalidades existentes. Sem pulo.
-  Arte final produzida por humanos (IA não gera arte final).
-  Usar exclusivamente modelos e serviços gratuitos.
-  Validar com testes automatizados (headless) e manuais quando necessário;
-  testes headless não comprovam renderização, teclado físico real nem FPS.
-  Fontes de requisitos e decisões: docs/ (00_GAME_VISION a 07_AI_HANDOFF) e AGENTS.md.
-  Não promover itens PENDENTES a requisitos aprovados.
-  Escrever artefatos do OpenSpec em português (pt-BR).
+  HERD project: an independent dark fantasy and religious horror game.
+  Engine: Godot 4.8 with GDScript; 3D environments with 2D pixel-art characters.
+  Platforms: Windows and Linux. Goal: stable 30 FPS on modest hardware
+  (Intel Core i5 11th generation, 8 GB RAM, integrated Intel GPU).
+  Incremental development; preserve existing functionality. No jump mechanic.
+  Final art is produced by humans (AI does not generate final art).
+  Use only free models and services.
+  Validate with automated (headless) and manual tests when necessary;
+  headless tests do not prove rendering, real physical keyboard input, or FPS.
+  Sources of requirements and decisions: docs/ (00_GAME_VISION to 07_AI_HANDOFF) and AGENTS.md.
+  Do not promote PENDING items to approved requirements.
+  Write OpenSpec artifacts in English.

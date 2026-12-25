@@ -25,7 +25,7 @@
 - Sete trombetas soaram, anjos desceram para punir (não salvar) → presença opressiva, arquitetura celestial corrompida
 - Anjos dominam aldeias, consomem humanos aos 30 anos → aldeias oprimidas, símbolos religiosos distorcidos
 - Protagonista: garoto em aldeia controlada → visual frágil, expressão de vulnerabilidade
-- Leão visível apenas ao protagonista (natureza verdadeira indefinida; não afirmar alucinação/imaginação) → aparece visualmente apenas para o jogador, design ambíguo (realista, não caricato)
+- Leão visível apenas ao protagonista (natureza verdadeira indefinida) → aparece visualmente apenas para o jogador, design ambíguo (realista, medonho)
 - Jornada para o Éden com restauração gradual → transição visual de destruição para restauração
 - Confrontos com arcanjos e Deus → escalas épicas, efeitos de luz sagrada e julgamento
 - Rota bondosa vs. cruel → variações de paleta e estado do protagonista (corrompido)

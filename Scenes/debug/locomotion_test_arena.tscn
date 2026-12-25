@@ -1,8 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://mrv3i60vmhx6"]
 
-[ext_resource type="PackedScene" path="res://Scenes/Player.tscn" id="1_player"]
-[ext_resource type="Script" path="res://Scripts/debug/debug_overlay.gd" id="2_debug"]
-[ext_resource type="Script" path="res://Scripts/debug/ramp_geometry.gd" id="3_ramp"]
+[ext_resource type="PackedScene" uid="uid://b30hetyqa54fi" path="res://Scenes/Player.tscn" id="1_player"]
+[ext_resource type="Script" uid="uid://bdlwog1cv0ra6" path="res://Scripts/debug/debug_overlay.gd" id="2_debug"]
+[ext_resource type="Script" uid="uid://boavgwhfjmh3b" path="res://Scripts/debug/ramp_geometry.gd" id="3_ramp"]
+[ext_resource type="PackedScene" uid="uid://xj4g65qrcj6q" path="res://Scenes/Enemy/Enemy.tscn" id="4_840fs"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat_1"]
 sky_top_color = Color(0.16, 0.2, 0.32, 1)
@@ -16,33 +17,17 @@ sky_material = SubResource("SkyMat_1")
 [sub_resource type="Environment" id="Env_1"]
 background_mode = 2
 sky = SubResource("Sky_1")
-tonemap_mode = 2
 ambient_light_source = 2
 ambient_light_color = Color(0.55, 0.55, 0.6, 1)
 ambient_light_energy = 0.35
+tonemap_mode = 2
+
+[sub_resource type="BoxMesh" id="Mesh_floor"]
+size = Vector3(24, 1, 24)
 
 [sub_resource type="StandardMaterial3D" id="Mat_floor"]
 albedo_color = Color(0.34, 0.36, 0.34, 1)
 roughness = 0.95
-
-[sub_resource type="StandardMaterial3D" id="Mat_platform"]
-albedo_color = Color(0.32, 0.4, 0.52, 1)
-roughness = 0.9
-
-[sub_resource type="StandardMaterial3D" id="Mat_ramp"]
-albedo_color = Color(0.52, 0.44, 0.28, 1)
-roughness = 0.9
-
-[sub_resource type="StandardMaterial3D" id="Mat_obstacle"]
-albedo_color = Color(0.55, 0.3, 0.24, 1)
-roughness = 0.9
-
-[sub_resource type="StandardMaterial3D" id="Mat_marker"]
-albedo_color = Color(0.28, 0.5, 0.3, 1)
-roughness = 0.95
-
-[sub_resource type="BoxMesh" id="Mesh_floor"]
-size = Vector3(24, 1, 24)
 
 [sub_resource type="BoxShape3D" id="Shape_floor"]
 size = Vector3(24, 1, 24)
@@ -50,11 +35,33 @@ size = Vector3(24, 1, 24)
 [sub_resource type="BoxMesh" id="Mesh_platform"]
 size = Vector3(6, 1, 6)
 
+[sub_resource type="StandardMaterial3D" id="Mat_platform"]
+albedo_color = Color(0.32, 0.4, 0.52, 1)
+roughness = 0.9
+
 [sub_resource type="BoxShape3D" id="Shape_platform"]
 size = Vector3(6, 1, 6)
 
+[sub_resource type="BoxMesh" id="Mesh_edge_marker"]
+size = Vector3(6, 0.05, 0.25)
+
+[sub_resource type="StandardMaterial3D" id="Mat_marker"]
+albedo_color = Color(0.28, 0.5, 0.3, 1)
+roughness = 0.95
+
+[sub_resource type="BoxShape3D" id="Shape_edge_marker"]
+size = Vector3(6, 0.05, 0.25)
+
+[sub_resource type="StandardMaterial3D" id="Mat_ramp"]
+albedo_color = Color(0.52, 0.44, 0.28, 1)
+roughness = 0.9
+
 [sub_resource type="BoxMesh" id="Mesh_obstacle_tall"]
 size = Vector3(1, 2, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_obstacle"]
+albedo_color = Color(0.55, 0.3, 0.24, 1)
+roughness = 0.9
 
 [sub_resource type="BoxShape3D" id="Shape_obstacle_tall"]
 size = Vector3(1, 2, 1)
@@ -71,12 +78,6 @@ size = Vector3(1.2, 1, 1.2)
 [sub_resource type="BoxShape3D" id="Shape_obstacle_low"]
 size = Vector3(1.2, 1, 1.2)
 
-[sub_resource type="BoxMesh" id="Mesh_edge_marker"]
-size = Vector3(6, 0.05, 0.25)
-
-[sub_resource type="BoxShape3D" id="Shape_edge_marker"]
-size = Vector3(6, 0.05, 0.25)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_CrouchPillar"]
 size = Vector3(0.6, 1.5, 0.4)
 
@@ -89,186 +90,200 @@ size = Vector3(0.6, 0.5, 2.6)
 [sub_resource type="BoxMesh" id="BoxMesh_CrouchBar"]
 size = Vector3(0.6, 0.5, 2.6)
 
-[node name="LocomotionTestArena" type="Node3D"]
+[sub_resource type="NavigationMesh" id="NavigationMesh_840fs"]
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="LocomotionTestArena" type="Node3D" unique_id=1289738928]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=141385864]
 environment = SubResource("Env_1")
 
-[node name="Sun" type="DirectionalLight3D" parent="."]
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1541809022]
 transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 8, 0)
 light_color = Color(1, 0.96, 0.9, 1)
 light_energy = 1.1
 shadow_enabled = true
 
-[node name="Player" parent="." instance=ExtResource("1_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 4)
+[node name="Player" parent="." unique_id=904187916 instance=ExtResource("1_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2660975, 4)
 
-[node name="DebugOverlay" type="CanvasLayer" parent="."]
+[node name="DebugOverlay" type="CanvasLayer" parent="." unique_id=75210571]
 layer = 128
 script = ExtResource("2_debug")
 player_path = NodePath("../Player/CharacterBody3D")
 
-[node name="Geometry" type="Node3D" parent="."]
+[node name="Geometry" type="Node3D" parent="." unique_id=509345567]
 
-[node name="Floor" type="StaticBody3D" parent="Geometry"]
+[node name="Floor" type="StaticBody3D" parent="Geometry" unique_id=703716394]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/Floor"]
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/Floor" unique_id=215609677]
 mesh = SubResource("Mesh_floor")
 surface_material_override/0 = SubResource("Mat_floor")
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/Floor"]
+[node name="Collision" type="CollisionShape3D" parent="Geometry/Floor" unique_id=2105605287]
 shape = SubResource("Shape_floor")
 
-[node name="ElevatedPlatform" type="StaticBody3D" parent="Geometry"]
+[node name="ElevatedPlatform" type="StaticBody3D" parent="Geometry" unique_id=1339658458]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -11.5)
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/ElevatedPlatform"]
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/ElevatedPlatform" unique_id=182262996]
 mesh = SubResource("Mesh_platform")
 surface_material_override/0 = SubResource("Mat_platform")
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/ElevatedPlatform"]
+[node name="Collision" type="CollisionShape3D" parent="Geometry/ElevatedPlatform" unique_id=387913131]
 shape = SubResource("Shape_platform")
 
-[node name="CrouchGate" type="Node3D" parent="."]
+[node name="EdgeMarker" type="StaticBody3D" parent="Geometry" unique_id=398641761]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 3.03, -8.6)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/EdgeMarker" unique_id=525193227]
+mesh = SubResource("Mesh_edge_marker")
+surface_material_override/0 = SubResource("Mat_marker")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/EdgeMarker" unique_id=685584786]
+shape = SubResource("Shape_edge_marker")
+disabled = true
+
+[node name="MainRamp" type="StaticBody3D" parent="Geometry" unique_id=1388595349]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
+script = ExtResource("3_ramp")
+ramp_material = SubResource("Mat_ramp")
+
+[node name="SmallRamp" type="StaticBody3D" parent="Geometry" unique_id=761734289]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 5.5)
+script = ExtResource("3_ramp")
+base_length = 5.0
+rise = 1.3
+ramp_material = SubResource("Mat_ramp")
+
+[node name="ObstacleTall" type="StaticBody3D" parent="Geometry" unique_id=1726132961]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1, 2)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/ObstacleTall" unique_id=1656639987]
+mesh = SubResource("Mesh_obstacle_tall")
+surface_material_override/0 = SubResource("Mat_obstacle")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/ObstacleTall" unique_id=1719270048]
+shape = SubResource("Shape_obstacle_tall")
+
+[node name="ObstacleWall" type="StaticBody3D" parent="Geometry" unique_id=1781402541]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1, 7)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/ObstacleWall" unique_id=1561511416]
+mesh = SubResource("Mesh_obstacle_wall")
+surface_material_override/0 = SubResource("Mat_obstacle")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/ObstacleWall" unique_id=1912783969]
+shape = SubResource("Shape_obstacle_wall")
+
+[node name="ObstacleLow" type="StaticBody3D" parent="Geometry" unique_id=1704913053]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.5, -1)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/ObstacleLow" unique_id=1460850954]
+mesh = SubResource("Mesh_obstacle_low")
+surface_material_override/0 = SubResource("Mat_obstacle")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/ObstacleLow" unique_id=1950913848]
+shape = SubResource("Shape_obstacle_low")
+
+[node name="CrouchGate" type="Node3D" parent="." unique_id=833137162]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 5)
 
-[node name="LeftPillar" type="StaticBody3D" parent="CrouchGate"]
+[node name="LeftPillar" type="StaticBody3D" parent="CrouchGate" unique_id=1481638719]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -1.1)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="CrouchGate/LeftPillar"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CrouchGate/LeftPillar" unique_id=1235733226]
 shape = SubResource("BoxShape3D_CrouchPillar")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="CrouchGate/LeftPillar"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CrouchGate/LeftPillar" unique_id=1947171398]
 mesh = SubResource("BoxMesh_CrouchPillar")
 surface_material_override/0 = SubResource("Mat_obstacle")
 
-[node name="RightPillar" type="StaticBody3D" parent="CrouchGate"]
+[node name="RightPillar" type="StaticBody3D" parent="CrouchGate" unique_id=611823638]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 1.1)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="CrouchGate/RightPillar"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CrouchGate/RightPillar" unique_id=467175915]
 shape = SubResource("BoxShape3D_CrouchPillar")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="CrouchGate/RightPillar"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CrouchGate/RightPillar" unique_id=1066784333]
 mesh = SubResource("BoxMesh_CrouchPillar")
 surface_material_override/0 = SubResource("Mat_obstacle")
 
-[node name="LowBar" type="StaticBody3D" parent="CrouchGate"]
+[node name="LowBar" type="StaticBody3D" parent="CrouchGate" unique_id=489878127]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="CrouchGate/LowBar"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CrouchGate/LowBar" unique_id=1182094440]
 shape = SubResource("BoxShape3D_CrouchBar")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="CrouchGate/LowBar"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CrouchGate/LowBar" unique_id=1562330937]
 mesh = SubResource("BoxMesh_CrouchBar")
 surface_material_override/0 = SubResource("Mat_ramp")
 
-[node name="Label3D" type="Label3D" parent="CrouchGate"]
+[node name="Label3D" type="Label3D" parent="CrouchGate" unique_id=506497690]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
 pixel_size = 0.01
 billboard = 1
 text = "CrouchGate vao livre 1.0m"
 
-[node name="EdgeMarker" type="StaticBody3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 3.03, -8.6)
+[node name="Markers" type="Node3D" parent="." unique_id=1175853841]
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/EdgeMarker"]
-mesh = SubResource("Mesh_edge_marker")
-surface_material_override/0 = SubResource("Mat_marker")
-
-[node name="Collision" type="CollisionShape3D" parent="Geometry/EdgeMarker"]
-shape = SubResource("Shape_edge_marker")
-disabled = true
-
-[node name="MainRamp" type="StaticBody3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
-script = ExtResource("3_ramp")
-base_length = 6.5
-rise = 3.0
-width = 3.0
-ramp_material = SubResource("Mat_ramp")
-
-[node name="SmallRamp" type="StaticBody3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 5.5)
-script = ExtResource("3_ramp")
-base_length = 5.0
-rise = 1.3
-width = 3.0
-ramp_material = SubResource("Mat_ramp")
-
-[node name="ObstacleTall" type="StaticBody3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1, 2)
-
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/ObstacleTall"]
-mesh = SubResource("Mesh_obstacle_tall")
-surface_material_override/0 = SubResource("Mat_obstacle")
-
-[node name="Collision" type="CollisionShape3D" parent="Geometry/ObstacleTall"]
-shape = SubResource("Shape_obstacle_tall")
-
-[node name="ObstacleWall" type="StaticBody3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1, 7)
-
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/ObstacleWall"]
-mesh = SubResource("Mesh_obstacle_wall")
-surface_material_override/0 = SubResource("Mat_obstacle")
-
-[node name="Collision" type="CollisionShape3D" parent="Geometry/ObstacleWall"]
-shape = SubResource("Shape_obstacle_wall")
-
-[node name="ObstacleLow" type="StaticBody3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.5, -1)
-
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/ObstacleLow"]
-mesh = SubResource("Mesh_obstacle_low")
-surface_material_override/0 = SubResource("Mat_obstacle")
-
-[node name="Collision" type="CollisionShape3D" parent="Geometry/ObstacleLow"]
-shape = SubResource("Shape_obstacle_low")
-
-[node name="Markers" type="Node3D" parent="."]
-
-[node name="LabelSpawn" type="Label3D" parent="Markers"]
+[node name="LabelSpawn" type="Label3D" parent="Markers" unique_id=437975162]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 4)
 billboard = 1
+modulate = Color(0.9, 0.95, 0.9, 1)
 text = "Area A: locomocao plana
 (spawn)"
 font_size = 28
-modulate = Color(0.9, 0.95, 0.9, 1)
 
-[node name="LabelPlatform" type="Label3D" parent="Markers"]
+[node name="LabelPlatform" type="Label3D" parent="Markers" unique_id=934002137]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.8, -11.5)
 billboard = 1
+modulate = Color(0.8, 0.9, 1, 1)
 text = "Area B: plataforma elevada (queda ~3m)
 (borda sul = queda / Caso H)"
 font_size = 28
-modulate = Color(0.8, 0.9, 1, 1)
 
-[node name="LabelRamp" type="Label3D" parent="Markers"]
+[node name="LabelRamp" type="Label3D" parent="Markers" unique_id=1553665747]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, -4.5)
 billboard = 1
+modulate = Color(1, 0.93, 0.75, 1)
 text = "Area C: rampa de acesso/retorno (~25 deg, lado leste)"
 font_size = 24
-modulate = Color(1, 0.93, 0.75, 1)
 
-[node name="LabelSmallRamp" type="Label3D" parent="Markers"]
+[node name="LabelSmallRamp" type="Label3D" parent="Markers" unique_id=301731998]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.2, 3)
 billboard = 1
+modulate = Color(1, 0.93, 0.75, 1)
 text = "Area C: rampa curta (~15 deg)"
 font_size = 24
-modulate = Color(1, 0.93, 0.75, 1)
 
-[node name="LabelObstacles" type="Label3D" parent="Markers"]
+[node name="LabelObstacles" type="Label3D" parent="Markers" unique_id=119110375]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 2.8, 4.5)
 billboard = 1
+modulate = Color(1, 0.85, 0.8, 1)
 text = "Area D: obstaculos"
 font_size = 24
-modulate = Color(1, 0.85, 0.8, 1)
 
-[node name="LabelDrop" type="Label3D" parent="Markers"]
+[node name="LabelDrop" type="Label3D" parent="Markers" unique_id=1481059011]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 3.8, -8.7)
 billboard = 1
+modulate = Color(0.9, 1, 0.9, 1)
 text = "borda de queda LIVRE (lado oeste)
 (andar/esquivar para sul = cair)"
 font_size = 20
-modulate = Color(0.9, 1, 0.9, 1)
+
+[node name="EnemyController" parent="." unique_id=1 instance=ExtResource("4_840fs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.049213, 2.259327, 0.48938274)
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=1129273136]
+
+[node name="@NavigationRegion3D@29821" type="NavigationRegion3D" parent="." unique_id=1319880187]
+navigation_mesh = SubResource("NavigationMesh_840fs")
+
+[node name="EnemyTestArena" type="Node3D" parent="." unique_id=1162232826]
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="EnemyTestArena" unique_id=1018160230]
+
+[node name="Ground" type="StaticBody3D" parent="EnemyTestArena/NavigationRegion3D" unique_id=363415904]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EnemyTestArena/NavigationRegion3D/Ground" unique_id=1215363604]

@@ -1,7 +1,7 @@
 # 02 — Arquitetura Técnica
 
 > **Legenda de status:** `CONFIRMADO` · `PROPOSTO` · `PENDENTE`.
-> Estado após TAREFA 006.2: consolidação documental; nenhuma alteração de código.
+> Estado após migração para Godot 4.8 Stable (18/12/2026); sem alteração de gameplay.
 
 ---
 
@@ -9,10 +9,10 @@
 
 | Item | Valor | Status |
 |---|---|---|
-| Versão exigida pelo projeto | 4.6 (`config/features=PackedStringArray("4.6", "Forward Plus")`) | `CONFIRMADO` (`project.godot`) |
-| Versão instalada no ambiente | Godot 4.6.2.stable.official (win64) | `CONFIRMADO` (auditoria TAREFA 001) |
+| Versão exigida pelo projeto | 4.8 (`config/features=PackedStringArray("4.8", "Forward Plus")`) | `CONFIRMADO` (`project.godot`, migrado de 4.6 em 18/12/2026) |
+| Versão instalada no ambiente | Godot 4.8.stable.official (`6b1d9928d`, win64) em `C:\Users\felip\AppData\Local\Temp\opencode\godot48\`; 4.6.2 preservada em `OneDrive\Área de Trabalho` | `CONFIRMADO` (fora do PATH; validação headless) |
 
-Compatível: a 4.6.2 é patch da mesma minor exigida.
+Compatível: projeto configurado para 4.8; binário 4.8 usado nos testes automatizados. A 4.6.2 permanece instalada, mas `Scripts/player.gd` agora usa API 4.8+ (`PhysicsIntersectShapeResult3D`).
 
 ---
 
@@ -38,6 +38,7 @@ Compatível: a 4.6.2 é patch da mesma minor exigida.
 | Camadas nomeadas | 1 `ambiente`, 2 `player`, 3 `inimigos`, 4 `interagiveis`, 9 `obj` | `CONFIRMADO` (nomes); uso operacional: `PROPOSTO` |
 | Colisão player | `BoxShape3D 0.6 × 1.2 × 0.6` (CharacterBody3D) | `CONFIRMADO` |
 | Máscara chão | `StaticBody3D.collision_mask = 2` (player layer) | `CONFIRMADO` (pré-existente) |
+| Sonda de espaço para levantar (LOC-002) | `PhysicsDirectSpaceState3D.intersect_shape_into()` + `PhysicsIntersectShapeResult3D` reutilizado (`max_intersections = 1`, exclui RID próprio) — API non-allocating do Godot 4.8 | `CONFIRMADO` (4.8) |
 
 ---
 
@@ -126,6 +127,8 @@ Em `InputEventKey::action_match` (Godot 4.6), tecla pressionada só casa com aç
 - **Hardware de referência**: Intel Core i5 11ª geração, 8 GB RAM, GPU Intel integrada (`CONFIRMADO` — `AGENTS.md` v2.0).
 - `application/run/max_fps` **não definido**: meta de 30 FPS como referência mínima, sem travar (D-010, `CONFIRMADO` TAREFA 002.1).
 - **Orçamento**: ~33,3 ms/frame. Evitar overdraw, limitar draw calls, texturas potência-de-dois, shaders leves, particle systems controlados.
+- **Godot 4.8**: a sonda de headroom de `Scripts/player.gd` (`_has_stand_clearance`) usa `intersect_shape_into()` com resultado pré-alocado, evitando `Array`/`Dictionary` por passo de física quando o personagem está agachado sob obstáculo ou tentando levantar. A consulta só lê colisão; a semântica (`max_intersections = 1`, máscara do corpo, exclusão do próprio RID, margem 0,001) é a mesma do `intersect_shape(..., 1)` anterior.
+- **Oportunidades 4.8 não adotadas**: contact shadows em tela (alteram aparência e desempenho em GPU integrada; exigem validação visual/autorização), `Trail3D` e `AnimationNodeObservers` (sem caso de uso no protótipo), texture streaming (texturas pequenas de pixel art, sem ganho real), `RigidBody.get_velocity_at_position` (não há `RigidBody`).
 
 ---
 
@@ -142,19 +145,27 @@ Em `InputEventKey::action_match` (Godot 4.6), tecla pressionada só casa com aç
 |---|---|---:|
 | `tests/validate_foundation.gd` | Cena principal, input, recursos, câmeras | 28 |
 | `tests/validate_character_prototype.gd` | Estrutura personagem, colisões, câmera, taxa de quadros | 42 |
-| `tests/validate_locomotion.gd` | Input físico, corrida/agachamento, esquiva, cooldown, 8 direções, painel F3 | 167 |
-| **Total** | — | **237** |
+| `tests/validate_locomotion.gd` | Input físico, corrida/agachamento, esquiva, cooldown, 8 direções, painel F3 | 210 |
+| `tests/validate_ramp_geometry.gd` | Rampas isoladas e arena (malha, colisão, subida/descida/queda) | 53 |
+| **Total** | — | **333** |
+| GUT (`tests/gut/test_loc002_crouch.gd`, `tests/gut/test_locomotion_arena.gd`) | LOC-002 (9) + arena (5) | 14 testes / 200 asserções |
 
-Execução (exit 0 = aprovado):
+Execução com Godot 4.8 (exit 0 = aprovado):
 
 ```powershell
-$godot = "C:\Users\felip\OneDrive\Área de Trabalho\Godot_v4.6.2-stable_win64.exe"
+$godot = "C:\Users\felip\AppData\Local\Temp\opencode\godot48\Godot_v4.8-stable_win64_console.exe"
 & $godot --headless --path . --editor --import --quit
+& $godot --headless --path . --check-only -s res://Scripts/player.gd
 & $godot --headless --path . -s res://tests/validate_foundation.gd
 & $godot --headless --path . -s res://tests/validate_character_prototype.gd
 & $godot --headless --path . -s res://tests/validate_locomotion.gd
+& $godot --headless --path . -s res://tests/validate_ramp_geometry.gd
+& $godot --headless --path . -s addons/gut/gut_cmdln.gd -gtest=res://tests/gut/test_loc002_crouch.gd -gexit
+& $godot --headless --path . -s addons/gut/gut_cmdln.gd -gtest=res://tests/gut/test_locomotion_arena.gd -gexit
 & $godot --headless --path . --quit-after 90
 ```
+
+Notas da execução em 4.8 (18/12/2026): todos os validadores e testes GUT passaram; cena principal headless executou 90 quadros sem erros. `--editor --import --quit` e `--headless --editor --quit` concluíram, mas o plugin GUT 9.6.1 registra `Window 0 spawned at invalid position` ao tentar exibir o diálogo de atualização em headless (ver Pendências Técnicas). Limitação: headless não comprova aparência, enquadramento nem FPS; `gdformat`/`gdlint` indisponíveis.
 
 ---
 
@@ -162,7 +173,7 @@ $godot = "C:\Users\felip\OneDrive\Área de Trabalho\Godot_v4.6.2-stable_win64.ex
 
 | ID | Decisão | Referência |
 |---|---|---|
-| D-001 | Godot 4.6.x (instalada 4.6.2) | `project.godot` |
+| D-001 | Godot 4.8.x como versão do projeto (migrada de 4.6.x em 18/12/2026) | `CONFIRMADO` | `config/features` atualizado para `"4.8"`; 4.8 Stable validada em headless; 4.6.2 mantida instalada. |
 | D-002 | Renderizador Forward+ | `project.godot` |
 | D-003 | Física Jolt 3D | `project.godot` |
 | D-004 | Caixa maiúscula raízes (`Assets/`, `Scenes/`, `Scripts/`) | `PROPOSTO` |
@@ -198,6 +209,9 @@ $godot = "C:\Users\felip\OneDrive\Área de Trabalho\Godot_v4.6.2-stable_win64.ex
 | Salvamento manual vs. checkpoint (persistência estado) | `PENDENTE` | GDD §9 |
 | Transformação regional segura (terreno, física, inimigos) | `PENDENTE` | GDD §7 (crítico) |
 | Vida/cura, progressão por mecânicas (sem XP) | `PENDENTE` | GDD §3, §8 |
+| GUT 9.6.1 no Godot 4.8 | `PENDENTE` | Testes CLI passam, mas GUT declara suporte oficial só até 4.6.x e recomenda 9.7.1; atualização do addon exige autorização (não feita) |
+| Godot Editor MCP `2026.12.11` | `CONFIRMADO` (carga/parse) | Addon carregou no editor 4.8 sem erro observado; bridge WebSocket com servidor MCP não testada nesta validação |
+| Contact shadows / recursos visuais 4.8 | `PROPOSTO` | Avaliar com validação visual e de desempenho; não ativados (direção artística preservada) |
 
 ---
 
