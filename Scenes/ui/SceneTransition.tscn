@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://scene-transition" load_steps=3 class_name="SceneTransitionScene"]
+
+[node name="TransitionRoot" type="CanvasLayer" anchor_mode="FullRect" layer=128]
+
+[node name="TransitionOverlay" type="ColorRect" parent="." ]
+color = Color(0.08, 0.04, 0.02, 1.0)
+mouse_default_shape_visible = false
