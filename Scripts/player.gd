@@ -77,6 +77,10 @@ const _MIN_DIRECTION_LENGTH_SQ: float = 0.0001
 ## ativa. Quando falso, usa os eixos globais (X = direita, -Z = "frente").
 @export var camera_relative_movement: bool = true
 
+@export_group("Saúde")
+## Pontos de vida do protagonista.
+@export var health: int = 100
+
 ## Estado atual de movimento.
 var movement_state: MovementState = MovementState.IDLE
 
