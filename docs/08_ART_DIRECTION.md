@@ -15,7 +15,7 @@
 | **Câmera** | Inclinada (perspectiva isométrica/oblíqua), acompanha o personagem, muda ângulo/posição em áreas específicas |
 | **Direções visuais** | Protagonista em **oito direções** (setores de 45°) com histerese de 5°; três direções esquerdas espelhadas horizontalmente (implementado na TAREFA 003.1) |
 | **Iluminação/atmosfera** | Cinematográfica, shaders, cores variam conforme região; alta otimização para 30 FPS estáveis em GPU integrada |
-| **Interface** | Medieval/religiosa; diálogos com retratos, cenas cinematográficas na Godot, ilustrações especiais em eventos importantes |
+| **Interface** | Medieval/religiosa; diálogos com retratos, cenas cinematográficas na Godot, ilustrações especiais em eventos importantes; caderno/codex do protagonista (capítulo desenhado, animação de save, descobertas) e notificação no canto superior direito (26/12/2026) |
 
 ---
 
@@ -48,7 +48,7 @@
 
 | Regra | Detalhamento |
 |---|---|
-| **Arte final humana** | Desenho manual, modelagem em Blender, assets gratuitos com licenças adequadas. **IA não produz assets finais** (pode gerar referências visuais e ajudar na programação/organização). |
+| **Arte final humana** | Desenho manual, modelagem em Blender, assets gratuitos com licenças adequadas. **IA não produz assets finais** (pode gerar referências visuais e ajudar na programação/organização). Exceção D-037: agente `sprites`, com aprovação do criador (ver `docs/art/STYLE_GUIDE.md`). |
 | **Resolução dos sprites** | `PENDENTE` — definir tamanho padrão (ex.: 32×64, 64×128) e consistência entre personagens |
 | **Frames por animação** | `PENDENTE` — definir quantidade mínima por tipo (idle, walk, run, crouch, dodge, attack, hurt, death) |
 | **Direções completas vs. espelhamento** | Protagonista: **5 desenhadas + 3 espelhadas** (confirmado). **Outros personagens: `PENDENTE`** — designs assimétricos (anjos, arcanjos, NPCs) podem não suportar espelhamento simples. |

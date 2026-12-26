@@ -1,5 +1,7 @@
 # 09 — Checklist de Sprites (SPRITE CHECKLIST)
 
+> Status de produção agora fica em `docs/art/SPRITE_CHECKLIST.md`. Este arquivo guarda o escopo.
+
 > **Legenda de status:** `CONFIRMADO` — requisito aprovado · `CANDIDATO` — sugestão do checklist artístico, depende de confirmação · `DEPENDENTE` — aguarda decisão futura (ex.: design de inimigo, roteiro).
 > **Fonte:** `sprites.md` (raiz do projeto) — checklist mestre de planejamento visual inicial.
 > **Convenção:** [ ] = pendente; [x] = produzido/importado/integrado/validado.
@@ -97,6 +99,15 @@
 | Abrir baú / recipiente | [ ] | Produção | Candidato |
 | Escalar escada | [ ] | Produção | Candidato |
 | Descer escada | [ ] | Produção | Candidato |
+| Subir em caixa (`climb_box`) | [ ] | Produção | Obrigatório confirmado (D-042) |
+| Empurrar inimigo (`shove`) | [ ] | Produção | Obrigatório confirmado (D-039) |
+| Defesa / aparar (`defend`) | [ ] | Produção | Obrigatório confirmado (D-039, rota pacifista) |
+| Contra-ataque curto (`counter`) | [ ] | Produção | Obrigatório confirmado (D-039, rota pacifista) |
+| Atordoar (`stun`) | [ ] | Produção | Obrigatório confirmado (D-038) |
+| Golpe de faca / matar (`attack_knife`) | [ ] | Produção | Obrigatório confirmado (D-038/D-039, rota genocida) |
+| Agarrar-se / debater-se (`grabbed` / `struggle`) | [ ] | Produção | Obrigatório confirmado (D-039, captura) |
+| Abrir/desenhar no caderno (`use_notebook`, save) | [ ] | Produção | Obrigatório confirmado (D-040) |
+| Aplicar bandagem / curar (`use_bandage`) | [ ] | Produção | Obrigatório confirmado (D-041) |
 
 ### 1.8. Estados de Impacto
 | Asset | Status | Tipo | Classificação |
@@ -171,6 +182,8 @@
 | Morte / queda | [ ] | Produção |
 | Asa aberta | [ ] | Produção |
 | Asa fechada | [ ] | Produção |
+| Atordoado (`stunned`) | [ ] | Produção |
+| Agarrar / capturar (`grab`) | [ ] | Produção |
 
 ### 3.2. Variações (cada uma com conjunto reduzido)
 | Variação | Status | Classificação |
@@ -345,7 +358,7 @@
 | Erva | [ ] | Candidato |
 | Fruto | [ ] | Candidato |
 | Água | [ ] | Candidato |
-| Bandagem | [ ] | Candidato |
+| Bandagem | [ ] | Obrigatório confirmado (D-041) |
 | Refeição simples | [ ] | Candidato |
 
 ### 9.3. Equipamentos / Utilitários
@@ -463,7 +476,7 @@
 ### 12.1. HUD
 | Asset | Status | Classificação |
 |---|---|---|
-| Barra de vida | [ ] | Candidato (sistema de vida `PENDENTE`) |
+| Barra de vida | [ ] | Obrigatório confirmado (D-041) |
 | Ícone de vida | [ ] | Candidato |
 | Ícone de item | [ ] | Candidato |
 | Ícone de moeda / recurso | [ ] | Candidato |
@@ -501,6 +514,20 @@
 | Balão especial do leão | [ ] | Candidato |
 | Balão especial divino | [ ] | Candidato |
 
+### 12.5. Caderno, Codex, Notificações e Mochila (26/12/2026)
+| Asset | Status | Classificação |
+|---|---|---|
+| Capa/página do caderno do protagonista | [ ] | Obrigatório confirmado (D-040) |
+| Página do capítulo atual "desenhado" | [ ] | Obrigatório confirmado (D-040) |
+| Animação de salvamento (caderno/desenho) | [ ] | Obrigatório confirmado (D-040) |
+| Aba/lista de anjos descobertos | [ ] | Obrigatório confirmado (D-040) |
+| Aba/lista de NPCs descobertos | [ ] | Obrigatório confirmado (D-040) |
+| Entrada bloqueada / não descoberta | [ ] | Obrigatório confirmado (D-040) |
+| Notificação de nova descoberta (canto superior direito) | [ ] | Obrigatório confirmado (D-040) |
+| Tela/ícone de mochila (inventário) | [ ] | Obrigatório confirmado (D-041) |
+| Ícone de bandagem / item de cura | [ ] | Obrigatório confirmado (D-041) |
+| Indicador de affordance de subir/puxar caixa | [ ] | Obrigatório confirmado (D-042) |
+
 ---
 
 ## 13. Resumo por Classificação
@@ -520,3 +547,4 @@
 - **Tipos específicos de inimigos, itens, fauna e minibosses** sugeridos no checklist não constituem automaticamente requisitos aprovados.
 - Priorização de produção ver `springs.md` seção 20 e `04_ROADMAP.md` (TAREFA 008.1).
 - Tamanho padrão dos sprites, quantidade de frames e resolução: `PENDENTE` — definir na TAREFA 008.1.
+- Itens marcados com (D-038 a D-042) foram adicionados em 26/12/2026 a partir de decisões aprovadas pelo criador e ainda não foram produzidos.

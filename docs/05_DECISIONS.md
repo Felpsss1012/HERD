@@ -40,6 +40,14 @@
 | D-035 | Migração para Godot 4.8 Stable: `config/features` → `"4.8"` e sonda de headroom (`player.gd::_has_stand_clearance`) usando `PhysicsDirectSpaceState3D.intersect_shape_into()` com `PhysicsIntersectShapeResult3D` reutilizado (`max_intersections = 1`) | `CONFIRMADO` (18/12/2026) | API non-allocating nativa da 4.8 (elimina `Array`/`Dictionary` por passo quando agachado sob obstáculo/tentando levantar), mesma semântica do `intersect_shape(..., 1)`. Nenhuma cena/script removido ou recriado; normalizações automáticas de cenas/imports/GUT feitas pelo editor 4.8 foram revertidas para manter diff mínimo e GUT 9.6.1 intacto. Exige Godot 4.8+. Working tree sem commit/push. |
 | D-036 | Manter GUT 9.6.1 e Godot Editor MCP `2026.12.11` sem substituição | `CONFIRMADO` (18/12/2026) | Instrução explícita de não remover/substituir addons. GUT 9.6.1 testado via CLI na 4.8 (14/14, 200 asserções, exit 0), mas declara suporte oficial só até 4.6.x e o editor alerta para atualizar a 9.7.1 (decisão `PENDENTE` na tabela abaixo). |
 
+| D-037 | O agente `sprites` pode desenhar arte para o jogo; todo sprite é rascunho até o criador aprovar. Demais agentes seguem sem gerar arte | `CONFIRMADO` (criador, 25/12/2026) | Substitui, só para este agente, as regras de arte exclusivamente humana em 00, 01, 04, 08 e neste registro. |
+| D-038 | Anjos comuns são **inimigos básicos** distribuídos pelo cenário de forma escolhida, com **pontos de patrulha definidos**; o protagonista pode **atordoá-los** ou **matá-los** conforme o desenrolar do personagem/rota | `CONFIRMADO` (criador, 26/12/2026) | Posicionamento e patrulhas definidos pelo level design; atordoar e matar aprovados, com uso dependente da rota. Mantém anjos cruéis/obedientes e alguns aliados secretos. Valores e regras exatas `PENDENTE`. |
+| D-039 | Captura e defesa por rota: mistura dos modelos **B** (rota pacifista) e **C** (rota genocida) | `CONFIRMADO` (criador, 26/12/2026) | Rota pacifista (B): defesa/aparar com objeto e contra-ataque curto sem matar; quando capturado, **empurra o inimigo e foge**. Rota genocida (C): faca/corpo a corpo contra anjos comuns; quando capturado, **mata**. Foco permanece em furtividade, puzzles e ambiente (sem combate direto poderoso). |
+| D-040 | Salvamento em **caderno**: capítulo atual "desenhado", animação de save, codex de anjos/NPCs etc. liberado só por exploração e conversa, com **notificação no canto superior direito** ao descobrir algo novo | `CONFIRMADO` (criador, 26/12/2026) | O save exibe o desenho do capítulo e toca animação de save; informações do caderno só aparecem após explorar o mapa/conversar. O save salva a posição exata do personagem para reentrada ao sair/voltar ao jogo e **não cria checkpoint** (esclarecido em D-043). |
+| D-041 | Vida, dano até a morte e retorno ao checkpoint ativado mais recente (ponto fixo); causas: ataques de anjos, NPCs maldosos, animais etc.; cura com bandagens etc.; **mochila** para itens | `CONFIRMADO` (criador, 26/12/2026) | Personagem sofre dano até morrer e volta ao checkpoint ativado mais recente (ponto específico e fixo); bandagens e similares curam; mochila guarda itens. Save manual não interfere no respawn (D-043). Valores de vida/dano/cura `PENDENTE`. |
+| D-042 | `climb_box` (subir em caixas) aprovado; a forma de subir ou puxar a caixa deve ser **visível/legível** e não conflitar com fuga ou desafios | `CONFIRMADO` (criador, 26/12/2026) | Affordance de interação precisa ser claramente percebida e priorizada sem conflito durante perseguições/fugas e puzzles/desafios. Implementação exige OpenSpec próprio. |
+| D-043 | Esclarecimento save manual × checkpoint: o save manual (caderno) **não cria checkpoint**; salva apenas o personagem no local exato onde estava para o jogador voltar ali ao sair e reentrar no jogo. Checkpoints são **pontos específicos e fixos** do cenário, usados no respawn após a morte | `CONFIRMADO` (criador, 26/12/2026) | Resolve a contradição entre save manual e checkpoint. Regra exata de ativação dos checkpoints permanece `PENDENTE`. |
+
 ---
 
 ## Decisões LOC — Locomoção (aprovadas)
@@ -93,6 +101,7 @@
 | D-004 vs. prática Linux | Caixa maiúscula nas raízes pode causar problemas no Linux (case-sensitive) | Mantido como `PROPOSTO`; normalização = `PENDENTE` (exige refatoração) |
 | GDD §5 "8 direções" vs. D-013 original "4 direções" | D-013 substituída por D-018 (8 direções implementadas) | Resolvido: D-018 `CONFIRMADO` |
 | GDD §9 "save manual não cria checkpoint" vs. prática comum | Design explícito: save manual = reaparece onde salvou; checkpoint só na derrota | `CONFIRMADO` no GDD; implementação `PENDENTE_IMPL` |
+| GDD §9 "save manual = reaparece onde salvou" vs. relato "volta ao checkpoint mais recente que salvou" | Save em caderno (D-040) e retorno pós-morte ao checkpoint (D-041) | `RESOLVIDO` (D-043, criador, 26/12/2026): o save manual não cria checkpoint e só salva a posição exata para reentrada; o respawn após morte usa apenas checkpoints específicos e fixos |
 | GDD §7 "esfera de retorno" vs. "terreno some sob protagonista" | Pendência crítica não resolvida | `PENDENTE` — requer design técnico antes de implementação |
 | Checklist artístico sugere muitos inimigos/itens vs. GDD não confirma | Checklist = sugestões (`CANDIDATO`/`DEPENDENTE`); GDD = requisitos confirmados | Separados em documentos distintos (`09_SPRITE_CHECKLIST.md` vs `01_GAME_DESIGN.md`) |
 | Paletas de cores em `sprites.md` vs. aprovação artística | Paletas = `SUGESTÃO` até aprovação | `11_COLOR_PALETTES.md` marca todas como `SUGESTÃO` |
@@ -111,10 +120,12 @@
 | **Arte** | Tratamento pixel art (mipmaps, anisotropia) | TAREFA 011 |
 | **Arte** | Sombras (tempo real vs. baked vs. projetadas) | TAREFA 011 |
 | **Arte** | Pipeline importação (naming, pastas em `Assets/`) | TAREFA 008.1 |
-| **Design** | Vida/cura, progressão por mecânicas (sem XP/níveis) | GDD §3, §8 |
+| **Design** | Progressão por mecânicas (sem XP/níveis); vida/dano/cura, mochila e caderno agora confirmados (D-040/D-041): detalhar valores e regras | GDD §3, §8 |
 | **Design** | Lista definitiva de arcanjos e capítulos | GDD §4 |
 | **Design** | Como arcanjos poupados repercutem | GDD §6 |
-| **Design** | Quais inimigos comuns são poupáveis | GDD §6 |
+| **Design** | Regras de atordoamento/morte de anjos e de captura/defesa por rota (D-038/D-039); quais inimigos comuns são poupáveis | GDD §6 |
+| **Design** | Regra exata de ativação dos checkpoints fixos (D-043); save manual já esclarecido (salva só a posição exata, não cria checkpoint) | GDD §8 |
+| **Design** | Affordance de subir/puxar caixas sem conflito em fuga/desafios (D-042) | GDD §4, §5 |
 | **Design** | Persistência de melhorias ambientais e vínculo com moralidade | GDD §8 |
 | **Design** | Regra exata de ativação de checkpoints | GDD §9 |
 | **Design** | Limiar de moralidade, rotas mistas, leão em rota cruel, final duplo corrompido | GDD §10 |
@@ -122,7 +133,8 @@
 | **Técnico** | Esfera de retorno: garantir acesso | GDD §7 |
 | **Técnico** | Diferenciar transformação reversível vs. restauração permanente | GDD §7 |
 | **Técnico** | Navegação inimigos: dinâmica vs. eventos manuais | GDD §5 |
-| **Técnico** | Salvamento manual: persistência estado completo (cenário, inimigos, transformações, missões) | GDD §9 |
+| **Técnico** | Salvamento manual: persistência estado completo (cenário, inimigos, transformações, missões); incluir caderno/save animado, codex e notificações | GDD §9 |
+| **Técnico** | Implementação (OpenSpec próprio): interações, `climb_box` com affordance sem conflito, saúde/dano/morte/cura, mochila, caderno/codex, captura e defesa por rota | D-038 a D-042 |
 | **Técnico** | Normalização pastas para minúsculas (D-004) | D-004 |
 | **Técnico** | Driver Linux / Vulkan validação | `02_TECHNICAL_ARCHITECTURE.md` |
 | **Técnico** | Atualizar GUT 9.6.1 → 9.7.1 (suporte oficial a Godot 4.7–4.99; 9.6.1 valida só até 4.6.x e alerta no editor 4.8) | `02_TECHNICAL_ARCHITECTURE.md`, D-036 |

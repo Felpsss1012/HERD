@@ -35,7 +35,7 @@
 | **Personagens** | 2D pixel art como recortes de papel inseridos no 3D; 8 direções (5 desenhadas + 3 espelhadas para protagonista) |
 | **Câmera** | Inclinada, acompanhamento suave, muda em áreas específicas; `OverviewCamera` reservada para áreas especiais |
 | **Iluminação/Atmosfera** | Cinematográfica, shaders, cores por região; otimização para 30 FPS em GPU integrada |
-| **Interface** | Medieval/religiosa; retratos, cinemáticas Godot, ilustrações especiais |
+| **Interface** | Medieval/religiosa; retratos, cinemáticas Godot, ilustrações especiais; caderno/codex do protagonista e notificação de nova descoberta no canto superior direito |
 | **Arte final** | **Humana** (desenho manual, Blender, assets gratuitos licenciados); IA apenas referências/programação |
 
 ---
@@ -59,7 +59,9 @@
 | **Arcanjos** | Mínimo 5 desejados (Miguel, Gabriel, Rafael + 2); lista definitiva `PENDENTE` |
 | **Escolhas** | Matar/poupar arcanjos → consequências no final, leão, dificuldade, estado ambiental |
 | **Restauração** | Pequenas ações (plantar, ajudar ecossistemas) → consequências visuais no cenário |
-| **Derrota** | Retorno a checkpoint específico; save manual = reaparece onde salvou (não checkpoint) |
+| **Derrota** | Sofre dano até a morte; volta ao checkpoint ativado mais recente (pontos específicos e fixos do cenário); causas: ataques de anjos, NPCs maldosos, animais etc. |
+| **Caderno e descobertas** | Capítulo atual "desenhado", animação de save (salva a posição exata para reentrada; não cria checkpoint — D-043), codex de anjos/NPCs etc. liberado por exploração e conversa; notificação no canto superior direito ao descobrir algo novo |
+| **Cura e mochila** | Cura com bandagens etc.; mochila para guardar itens |
 | **Desfecho** | Todos enfrentam Deus (sobrevivência, não matar/poupar); rota bondosa = Éden acolhedor; rota cruel = confronto com eu corrompido + **outro final não definido** |
 
 ---
@@ -70,14 +72,14 @@
 |---|---|
 | Locomoção 8 direções (caminhada, corrida, agachamento, esquiva) | `CONFIRMADO` — **implementado e validado** (TAREFAS 002–003.2) |
 | Ausência de pulo | `CONFIRMADO` |
-| Interação ambiental (empurrar, puxar, carregar, arremessar) | `CONFIRMADO` — **pendente implementação** |
-| Furtividade (visão, som, suspeita, perseguição) | `CONFIRMADO` — **pendente implementação** |
-| Combate ambiental (distração, armadilhas, manipulação) | `CONFIRMADO` — **pendente implementação** |
+| Interação ambiental (empurrar, puxar, carregar, arremessar, subir em caixas) | `CONFIRMADO` — **pendente implementação** (climb_box aprovado, D-042; affordance visível sem conflitar com fuga/desafios) |
+| Furtividade (visão, som, suspeita, perseguição, captura por rota) | `CONFIRMADO` — **pendente implementação** (pacifista empurra e foge; genocida mata — D-039) |
+| Combate ambiental (distração, armadilhas, manipulação, anjos atordoados/mortos por rota) | `CONFIRMADO` — **pendente implementação** (anjos básicos com patrulhas definidas — D-038; defesa pacifista — D-039) |
 | Transformação regional por esferas (reversível, preserva posição) | `CONFIRMADO` — **pendente implementação** |
 | Puzzles ambientais e restauração | `CONFIRMADO` — **pendente implementação** |
 | Aldeias, NPCs, missões secundárias, comércio | `CONFIRMADO` — **pendente implementação** |
-| Inventário, progressão por mecânicas (sem XP/níveis tradicionais) | `CONFIRMADO` — **design pendente** |
-| Checkpoints, salvamento manual (estado preservado) | `CONFIRMADO` — **pendente implementação** |
+| Inventário (mochila), cura (bandagens etc.), progressão por mecânicas (sem XP/níveis tradicionais) | `CONFIRMADO` — **pendente implementação** (D-041) |
+| Checkpoints, dano/morte/respawn, salvamento em caderno (animação de save), codex com notificações | `CONFIRMADO` — **pendente implementação** (D-040/D-041) |
 | Moralidade (matar/poupar arcanjos, rota bondosa/cruel) | `CONFIRMADO` — **pendente implementação** |
 | Chefes (arcanjos multi-fase, Deus encontro final) | `CONFIRMADO` — **pendente implementação** |
 
@@ -88,7 +90,7 @@
 1. **Escopo muito grande** para desenvolvimento individual → recomenda *vertical slice* antes de produção em escala
 2. Regras de sprite direcional vs. câmera/billboard, resolução, consistência visual
 3. Transformação segura de terreno, física, navegação, persistência, esfera de retorno
-4. Salvamento manual exato vs. checkpoint, estado de mundo ao morrer/recarregar
+4. Salvamento manual exato vs. checkpoint, estado de mundo ao morrer/recarregar (relação save × checkpoint resolvida em D-043, 26/12/2026: save manual não cria checkpoint; respawn usa checkpoints fixos)
 5. XP/níveis (provavelmente não), vida/cura, habilidades, curva de progressão
 6. Missões secundárias perdíveis e aviso antes de avançar capítulo
 7. Rotas morais, leão em rota cruel, final do duplo corrompido, consequências de poupar arcanjos

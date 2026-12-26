@@ -100,7 +100,7 @@ Ações em `project.godot` (`CONFIRMADO` — validação automatizada e manual d
 | `move_right` | D / Seta → | Movimentação |
 | `move_up` | W / Seta ↑ | Movimentação |
 | `move_down` | S / Seta ↓ | Movimentação |
-| `interact` | E | Reservado (sem design definido) |
+| `interact` | E | Interação contextual (usos previstos: objetos, alavancas, esferas, caderno, subir em caixas); implementação `PENDENTE_IMPL` |
 | `sprint` | Shift | Corrida |
 | `crouch` | Ctrl | Agachamento |
 | `dodge` | Espaço | Esquiva |
@@ -206,9 +206,11 @@ Notas da execução em 4.8 (18/12/2026): todos os validadores e testes GUT passa
 | LODs meshes 3D distantes | `PENDENTE` | Otimização |
 | Atlases de textura (packing auto vs. manual) | `PENDENTE` | Otimização |
 | Sistema de navegação inimigos (dinâmico vs. manual) | `PENDENTE` | GDD §5 |
-| Salvamento manual vs. checkpoint (persistência estado) | `PENDENTE` | GDD §9 |
+| Salvamento manual vs. checkpoint (persistência estado) | `PENDENTE_IMPL` | D-043: save manual (caderno) salva a posição exata para reentrada e não cria checkpoint; respawn pós-morte em checkpoint fixo ativado (D-041) |
 | Transformação regional segura (terreno, física, inimigos) | `PENDENTE` | GDD §7 (crítico) |
-| Vida/cura, progressão por mecânicas (sem XP) | `PENDENTE` | GDD §3, §8 |
+| Vida/dano/morte/cura, mochila e progressão por mecânicas (sem XP) | `PENDENTE` | Design confirmado em D-041; implementação pendente |
+| Caderno: save animado, capítulo desenhado, codex/descobertas e notificações | `PENDENTE` | D-040; UI + persistência |
+| Interação contextual: empurrar/puxar/arremessar, `climb_box` com affordance sem conflito, captura/defesa por rota | `PENDENTE` | D-039/D-042; implementação exige OpenSpec |
 | GUT 9.6.1 no Godot 4.8 | `PENDENTE` | Testes CLI passam, mas GUT declara suporte oficial só até 4.6.x e recomenda 9.7.1; atualização do addon exige autorização (não feita) |
 | Godot Editor MCP `2026.12.11` | `CONFIRMADO` (carga/parse) | Addon carregou no editor 4.8 sem erro observado; bridge WebSocket com servidor MCP não testada nesta validação |
 | Contact shadows / recursos visuais 4.8 | `PROPOSTO` | Avaliar com validação visual e de desempenho; não ativados (direção artística preservada) |

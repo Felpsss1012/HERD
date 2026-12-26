@@ -101,7 +101,9 @@ Os itens abaixo decorrem dos pilares confirmados em `docs/01_GAME_DESIGN.md`. Ne
 | Aldeias (NPCs, diálogos, comércio, missões, segredos) | Exploração | `PENDENTE_IMPL` | Ver `docs/09_SPRITE_CHECKLIST.md` NPCs |
 | Missões secundárias (narrativas, não alteram julgamento) | Exploração | `PENDENTE_IMPL` | Podem ficar para trás |
 | Progressão por mecânicas (sem XP/níveis) | Exploração | `PENDENTE_IMPL` | Design `PENDENTE` (GDD §3) |
-| Inventário, moedas, itens de puzzle, colecionáveis | Exploração | `PENDENTE_IMPL` | Vida/cura `PENDENTE` |
+| Inventário (mochila), moedas, itens de puzzle, colecionáveis | Exploração | `PENDENTE_IMPL` | Mochila confirmada (D-041); vida/dano/cura confirmados |
+| Caderno: capítulo atual "desenhado", salvamento e animação de save | Exploração | `PENDENTE_IMPL` | D-040 |
+| Codex do caderno (anjos, NPCs etc.) e descobertas | Exploração | `PENDENTE_IMPL` | Só por exploração e conversa; notificação no canto superior direito (D-040) |
 
 ### 2.2. Furtividade
 
@@ -111,9 +113,11 @@ Os itens abaixo decorrem dos pilares confirmados em `docs/01_GAME_DESIGN.md`. Ne
 | Audição de passos/objetos | Furtividade | `PENDENTE_IMPL` | Raio de som, materiais afetam volume |
 | Suspeita gradual + indicadores | Furtividade | `PENDENTE_IMPL` | UI: ícones suspeita/alerta/detecção |
 | Comunicação de alertas entre inimigos | Furtividade | `PENDENTE_IMPL` | Propagação de estado |
-| Patrulha, perseguição, fuga, re-esconder | Furtividade | `PENDENTE_IMPL` | Máquina de estados inimigo |
+| Patrulha, perseguição, fuga, re-esconder | Furtividade | `PENDENTE_IMPL` | Máquina de estados inimigo; pontos de patrulha definidos pelo level design (D-038) |
 | Navegação dinâmica (rotas alternativas) | Furtividade | `PENDENTE_IMPL` | `PENDENTE` no GDD: dinâmico vs. manual |
 | Objetos interativos destacados (aura/contorno) | Furtividade | `PENDENTE_IMPL` | Caixas móveis visualmente distintas |
+| Reação à captura por rota | Furtividade | `PENDENTE_IMPL` | Rota pacifista: empurra o inimigo e foge; rota genocida: mata (D-039) |
+| Affordance de subir/puxar caixas sem conflito | Furtividade | `PENDENTE_IMPL` | Visível/legível; não conflita com fuga ou desafios (D-042) |
 
 ### 2.3. Combate Ambiental
 
@@ -125,7 +129,11 @@ Os itens abaixo decorrem dos pilares confirmados em `docs/01_GAME_DESIGN.md`. Ne
 | Manipular água/fogo/condições | Combate ambiental | `PENDENTE_IMPL` | Shaders + física |
 | Empurrar inimigos para perigos | Combate ambiental | `PENDENTE_IMPL` | Interação física |
 | Arcanjos multi-fase + armadilhas | Combate ambiental | `PENDENTE_IMPL` | Escolha matar/poupar no final |
-| Anjos comuns (cruéis, alguns aliados secretos) | Combate ambiental | `PENDENTE_IMPL` | Poupáveis? `PENDENTE` |
+| Anjos comuns básicos distribuídos no cenário com pontos de patrulha definidos | Combate ambiental | `PENDENTE_IMPL` | Posicionamento escolhido pelo level design; cruéis, alguns aliados secretos (D-038) |
+| Atordoar anjos | Combate ambiental | `PENDENTE_IMPL` | Conforme rota/desenrolar do personagem (D-038) |
+| Matar anjos (rota genocida) | Combate ambiental | `PENDENTE_IMPL` | Faca/corpo a corpo (D-038/D-039) |
+| Defesa pacifista (aparar, contra-ataque curto, empurrão) | Combate ambiental | `PENDENTE_IMPL` | Mistura B+C por rota (D-039) |
+| Captura: empurrar e fugir (pacifista) / matar (genocida) | Combate ambiental | `PENDENTE_IMPL` | D-039 |
 
 ### 2.4. Transformação Regional da Realidade
 
@@ -150,13 +158,18 @@ Os itens abaixo decorrem dos pilares confirmados em `docs/01_GAME_DESIGN.md`. Ne
 
 ### 2.6. Derrota, Checkpoint, Salvamento
 
-| Sistema | Pilar | Status |
-|---|---|---|
-| Checkpoints específicos (entrada regiões, pós-chefes) | Progressão | `PENDENTE_IMPL` |
-| Regra exata de ativação | Progressão | `PENDENTE` |
-| Salvamento manual ≠ checkpoint (reaparece onde salvou) | Progressão | `PENDENTE_IMPL` |
-| Persistência: cenário, inimigos, transformações, objetos, missões | Progressão | `PENDENTE_IMPL` |
-| Segurança de locais de salvamento | Progressão | `PENDENTE` |
+| Sistema | Pilar | Status | Observação |
+|---|---|---|---|
+| Checkpoints específicos e fixos (entrada regiões, pós-chefes) | Progressão | `PENDENTE_IMPL` | Pontos específicos e fixos (D-043); usados no respawn pós-morte |
+| Regra exata de ativação | Progressão | `PENDENTE` | |
+| Salvamento manual ≠ checkpoint (reaparece onde salvou; não cria checkpoint) | Progressão | `PENDENTE_IMPL` | D-040/D-043: salva apenas a posição exata para reentrada; respawn pós-morte usa só checkpoints fixos |
+| Caderno como save (capítulo desenhado, animação de save) | Progressão | `PENDENTE_IMPL` | D-040 |
+| Codex e descobertas; notificação no canto superior direito | Progressão | `PENDENTE_IMPL` | D-040; liberado por exploração e conversa |
+| Dano até a morte; causas: anjos, NPCs maldosos, animais etc. | Progressão | `PENDENTE_IMPL` | D-041 |
+| Retorno ao checkpoint ativado mais recente (fixo) | Progressão | `PENDENTE_IMPL` | D-041/D-043 |
+| Cura com bandagens etc. e mochila de itens | Progressão | `PENDENTE_IMPL` | D-041 |
+| Persistência: cenário, inimigos, transformações, objetos, missões | Progressão | `PENDENTE_IMPL` | |
+| Segurança de locais de salvamento | Progressão | `PENDENTE` | |
 
 ### 2.7. Moralidade e Desfechos
 
@@ -187,14 +200,43 @@ Os itens abaixo decorrem dos pilares confirmados em `docs/01_GAME_DESIGN.md`. Ne
 | Interagir / usar esfera / alavanca / botão | Interação | `PENDENTE_IMPL` |
 | Coletar itens, abrir baús | Interação | `PENDENTE_IMPL` |
 | Escalar / descer escadas | Interação | `PENDENTE_IMPL` |
+| Subir em caixas (`climb_box`) | Interação | `PENDENTE_IMPL` |
+| Empurrar inimigo / escapar de agarrão | Interação | `PENDENTE_IMPL` |
 
-### 2.10. Infraestrutura
+- Subir em caixas (`climb_box`): aprovado (D-042); a forma de subir ou puxar a caixa deve ser visível/legível e não pode conflitar com fuga ou desafios.
+- Empurrar inimigo / escapar de agarrão: defesa por rota (D-039).
+
+### 2.10. Saúde, Dano, Morte, Cura e Mochila
+
+Confirmado pelo criador em 26/12/2026 (D-041); ainda não implementado.
+
+| Sistema | Pilar | Status | Observação |
+|---|---|---|---|
+| Vida e dano até a morte | Progressão | `PENDENTE_IMPL` | D-041 |
+| Causas de morte: ataques de anjos, NPCs maldosos, animais etc. | Progressão | `PENDENTE_IMPL` | D-041 |
+| Retorno ao checkpoint ativado mais recente (ponto fixo) | Progressão | `PENDENTE_IMPL` | D-041/D-043; o save manual não cria checkpoint |
+| Cura com bandagens etc. | Progressão | `PENDENTE_IMPL` | D-041 |
+| Mochila para guardar itens | Exploração | `PENDENTE_IMPL` | D-041 |
+
+### 2.11. Caderno, Descobertas e Notificações
+
+Confirmado pelo criador em 26/12/2026 (D-040); ainda não implementado.
+
+| Sistema | Pilar | Status | Observação |
+|---|---|---|---|
+| Caderno com capítulo atual "desenhado" | Exploração | `PENDENTE_IMPL` | D-040 |
+| Animação de save no caderno | Exploração | `PENDENTE_IMPL` | D-040 |
+| Save manual salva a posição exata para reentrada, sem criar checkpoint | Exploração | `PENDENTE_IMPL` | D-040/D-043; não interfere no respawn pós-morte, que usa checkpoints fixos |
+| Codex de anjos, NPCs etc. liberado por exploração e conversa | Exploração | `PENDENTE_IMPL` | D-040 |
+| Notificação no canto superior direito ao descobrir algo novo | Exploração | `PENDENTE_IMPL` | D-040 |
+
+### 2.12. Infraestrutura
 
 | Sistema | Pilar | Status |
 |---|---|---|
 | Handoff dinâmico de câmera (`OverviewCamera`) | Infra | `PENDENTE_IMPL` |
-| Ação `interact` (reservada, sem design) | Infra | `PROPOSTO` |
-| Inventário, salvamento, IA de inimigos | Diversos | `PENDENTE_IMPL` |
+| Ação `interact` (reservada; usos previstos pelos sistemas aprovados) | Infra | `PROPOSTO` |
+| Inventário, salvamento, caderno/codex, IA de inimigos | Diversos | `PENDENTE_IMPL` |
 
 ---
 

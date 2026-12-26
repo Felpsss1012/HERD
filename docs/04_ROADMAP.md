@@ -1,6 +1,6 @@
 # 04 — Roadmap
 
-> Atualizado em 24/12/2026.
+> Atualizado em 26/12/2026.
 > Status de tarefa: `FEITO` · `A_FAZER` · `BLOQUEADO` · `FUTURO`.
 > `PROPOSTO` = sugestão técnica que precisa de aprovação do criador. `PENDENTE` = ainda sem definição.
 
@@ -91,12 +91,15 @@ Referência anterior: 333 verificações e 14 testes GUT (200 asserções). Os c
 | 010.7 | Alertas entre inimigos, esconderijos e navegação dinâmica | `FUTURO` |
 | 008 | Desempenho (30 FPS, GPU integrada), exportação Windows/Linux, validação Linux | `FUTURO` |
 | 008.1 | Padronização artística e sprites do protagonista (arte humana) | `FUTURO` |
-| 009 | Interação: empurrar, puxar, carregar, arremessar, alavancas, botões, esferas, coleta, esconderijos | `FUTURO` |
+| 009 | Interação: empurrar, puxar, carregar, arremessar, subir em caixas (`climb_box` com affordance visível), alavancas, botões, esferas, coleta, esconderijos, captura e defesa por rota | `FUTURO` |
 | 011 | Transformação regional reversível, preservando a posição (GDD §6) | `FUTURO` |
-| 012 | Combate ambiental: distração, armadilhas, perigos, água/fogo, arcanjos em fases | `FUTURO` |
-| 013 | Checkpoints, salvamento manual (reaparece onde salvou) e persistência | `FUTURO` |
+| 012 | Combate ambiental: distração, armadilhas, perigos, água/fogo, anjos atordoados/mortos por rota, defesa pacifista, arcanjos em fases | `FUTURO` |
+| 013 | Checkpoints fixos, dano até a morte, retorno ao checkpoint ativado mais recente, cura com bandagens, salvamento em caderno (animação de save; salva a posição exata para reentrada, sem criar checkpoint) e persistência | `FUTURO` |
 | 014 | Diálogos, matar/poupar, rotas bondosa e cruel, leão e duplo corrompido | `FUTURO` |
-| 015 | Inventário, comércio, colecionáveis, progressão por mecânicas (sem XP) | `FUTURO` |
+| 015 | Inventário (mochila), comércio, colecionáveis, progressão por mecânicas (sem XP) | `FUTURO` |
+| 016 | Caderno/codex: capítulo atual "desenhado", descobertas por exploração e conversa, notificação no canto superior direito | `FUTURO` |
+
+> Decisões aprovadas pelo criador em 26/12/2026 registradas em `05_DECISIONS.md` (D-038 a D-043; D-043 esclarece que o save manual não cria checkpoint: salva só a posição exata para reentrada, e o respawn pós-morte usa checkpoints específicos e fixos). Nada disso foi codificado; implementação exige OpenSpec próprio.
 
 ---
 

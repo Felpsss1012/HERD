@@ -441,3 +441,29 @@ Todas as validações foram repetidas após a alteração de `player.gd` e após
 3. Refinamento do estado `DODGE` durante recuperação
 4. Avaliação da distância efetiva da esquiva
 5. Decidir sobre atualização do GUT 9.6.1 → 9.7.1 (suporte oficial 4.8; addon mantido intacto até autorização) e validar a bridge do Godot Editor MCP com servidor ativo
+
+
+---
+
+## 26/12/2026 - Arena de locomocao recriada e IA do inimigo corrigida
+- Restaurados do HEAD `Scripts/debug/debug_overlay.gd` e `Scripts/debug/ramp_geometry.gd` (ferramentas de teste apagadas por engano); `Scenes/debug/locomotion_test_arena.tscn` limpa (nos orfaos removidos).
+- IA reescrita em `Scripts/enemies/` (controlador + estados; camada 3/mascara 11; `DetectionZone` camada 0/mascara 2; visao 5 Hz com raycast incluindo a camada do alvo; gravidade e `move_and_slide()` centralizados). `Enemy.tscn` e `enemy_test_arena.tscn` consertados.
+- GUT recriado `tests/gut/test_enemy_ai.gd` (10 testes). Resultado: `gd_check` 21 scripts/0 erros; GUT **15/15, 183 assercoes**; smoke das 3 cenas rc=0. Sem commit.
+- Pendente: cena principal (`run/main_scene` ausente), UI/save, geradores debug untracked, demais testes apagados (nao restaurados).
+
+
+---
+
+## 26/12/2026 - Cena principal: tela de inicio crua (texto e botoes)
+- `Scenes/core/main.tscn` recriada: Control full rect -> CenterContainer -> VBoxContainer com Labels HERD/The Harvest e botoes Iniciar/Continuar/Opcoes/Creditos/Sair (sem assets, icones ou background). `Scripts/UI/menu.gd` reescrito (lookup seguro, Continue via GameManager.has_save_data(), foco inicial). `run/main_scene="res://Scenes/core/main.tscn"` em `project.godot`.
+- Novo `tests/gut/test_main_menu.gd` (3 testes). Resultado: `gd_check` 22 scripts/0 erros; GUT **18/18, 207 assercoes**; smoke da cena e root smoke rc=0. Validacao visual/input manual pendente. Sem commit.
+
+
+---
+
+## 26/12/2026 - Atualizacao de design aprovada (anjos, caderno/save, dano, rotas, climb_box)
+- Decisoes do criador registradas em `docs/05_DECISIONS.md` (D-038 a D-042): anjos comuns basicos distribuidos com pontos de patrulha definidos e atordoar/matar conforme rota; defesa mista B (pacifista: aparar/contra-ataque curto, empurra e foge quando capturado) + C (genocida: mata quando capturado); caderno de save com capitulo "desenhado", animacao de save, codex de anjos/NPCs liberado por exploracao/conversa e notificacao no canto superior direito; dano ate a morte com retorno ao checkpoint salvo mais recente (anjos, NPCs maldosos, animais etc.), cura com bandagens etc. e mochila; `climb_box` aprovado com affordance visivel que nao conflite com fuga/desafios.
+- Documentos atualizados: `00_GAME_VISION.md`, `01_GAME_DESIGN.md`, `02_TECHNICAL_ARCHITECTURE.md`, `03_SYSTEMS.md` (novas secoes 2.10/2.11; 2.12 Infraestrutura), `04_ROADMAP.md`, `05_DECISIONS.md`, `08_ART_DIRECTION.md`, `09_SPRITE_CHECKLIST.md`, `docs/art/SPRITE_CHECKLIST.md`, `docs/art/sprites.md`, `07_AI_HANDOFF.md`.
+- Novos assets/anims de sprite documentados (todos pendentes): protagonista `defend`, `shove`, `counter`, `stun`, `attack_knife`, `grabbed`, `struggle`, `climb_box`, `use_bandage`, `use_notebook`; anjo comum `stunned`, `grab`; UI de caderno/codex/notificacao/mochila/bandagem/affordance.
+- Esclarecimento do criador (D-043): o save manual (caderno) NAO cria checkpoint; salva apenas o personagem no local exato onde estava para o jogador voltar ao sair e reentrar no jogo. Checkpoints sao pontos especificos e fixos do cenario, usados no respawn apos a morte. Contradicao marcada como RESOLVIDO em `05_DECISIONS.md`; textos de 00/01/02/03/04 atualizados.
+- Esta etapa nao alterou codigo; sem testes executados (documentacao). Commits e push das tarefas pendentes realizados (ver git log).

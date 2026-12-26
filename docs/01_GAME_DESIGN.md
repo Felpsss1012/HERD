@@ -2,6 +2,7 @@
 
 > **Legenda de status:** `CONFIRMADO` — decisão aprovada pelo criador · `PROPOSTO` — recomendação técnica aguardando validação · `PENDENTE` — informação ainda não definida.
 > Consolidação baseada em docs/01_GAME_DESIGN.md do commit c8c63f9 como fonte histórica disponível no repositório (TAREFA 006.2). O pacote externo integral não foi consultado diretamente; não declarar equivalência absoluta com documentos externos não comparados. Não reconstruir decisões ausentes por inferência.
+> **Atualização aprovada pelo criador (26/12/2026):** anjos comuns como inimigos básicos posicionados com pontos de patrulha definidos (atordoar/matar conforme rota); caderno do protagonista (capítulo atual "desenhado", animação de save, codex de anjos/NPCs liberado só por exploração e conversa, notificação no canto superior direito); dano até a morte com retorno ao checkpoint salvo mais recente (anjos, NPCs maldosos, animais etc.); cura com bandagens etc. e mochila; defesa mista B+C por rota; `climb_box` aprovado com affordance visível que não conflite em fuga/desafios. Registro em `docs/05_DECISIONS.md` (D-038 a D-042).
 
 ---
 
@@ -38,7 +39,8 @@
 | **Aldeias** | NPCs com histórias/diálogos, missões secundárias, comércio/equipamentos, ocupação por anjos, segredos/puzzles, locais seguros. |
 | **Missões secundárias** | Conteúdo narrativo complementar; **não alteram julgamento final**; não precisam dar benefícios/malefícios significativos à campanha principal. Como não há retorno, missões podem ficar para trás. Regra de aviso antes de avançar: `PENDENTE`. |
 | **Evolução** | Por aprender novas mecânicas de interação, furtividade, equipamentos, ferramentas e habilidades exploratórias. **XP/níveis tradicionais não aprovados** (mencionados como possibilidade, mas preferência por crescimento via mecânicas). Resolver antes de implementar. |
-| **Recursos previstos** | Inventário, moedas/comércio, itens de puzzles, colecionáveis narrativos. Vida/cura: **não explicitamente escolhidos** na entrevista; sistema exato `PENDENTE`. |
+| **Recursos previstos** | Mochila (inventário) para guardar itens, moedas/comércio, itens de puzzles, colecionáveis narrativos. **Vida/dano/cura** confirmados: o protagonista sofre dano até morrer, morre por ataques de anjos, NPCs maldosos e animais etc., retorna ao checkpoint salvo mais recente e se cura com bandagens etc. (ver §8). |
+| **Caderno e descobertas** | O protagonista possui um **caderno**: mostra o capítulo atual "desenhado", registra o save (com animação) e reúne informações sobre anjos, NPCs etc. O conteúdo do codex só é revelado explorando o mapa e conversando com pessoas; cada descoberta nova dispara uma **notificação no canto superior direito** (**CONFIRMADO**, 26/12/2026). |
 
 ---
 
@@ -47,11 +49,11 @@
 | Sistema | Detalhamento |
 |---|---|
 | **Movimentação** | Livre em **oito direções** (perspectiva inclinada/isométrica, semelhante a Hades). Caminhar, correr, agachar/esconder-se, esquivar/rolar, empurrar/arrastar objetos, carregar/arremessar objetos. |
-| **Pulo** | **Não há salto**. Escadas e caminhos elevados acessíveis por percurso desenhado. Escalada livre sobre caixas `PENDENTE`. |
+| **Pulo** | **Não há salto**. Escadas e caminhos elevados acessíveis por percurso desenhado. **Subir em caixas** (`climb_box`): **CONFIRMADO** (26/12/2026) — a forma de subir ou puxar a caixa deve ser visível/legível e **não pode conflitar com fuga ou desafios**. |
 | **Câmera** | Acompanha suavemente; muda ângulo/posição em áreas específicas. `OverviewCamera` reservada para áreas especiais. |
 | **Inimigos (percepção)** | Visão por cones, audição de passos/objetos, suspeita gradual, indicadores sobre a cabeça, alterações sonoras/musicais, comunicação de alertas. Patrulham, perseguem, tentam matar; podem escapar e se esconder novamente. |
 | **Navegação inimigos** | Devem buscar caminhos alternativos quando rotas bloqueadas, permitindo atraí-los para armadilhas. Solução: navegação dinâmica vs. eventos manuais `PENDENTE`. |
-| **Objetos interativos** | Destacados por aura/contorno; caixas móveis visualmente diferentes de elementos estáticos. |
+| **Objetos interativos** | Destacados por aura/contorno; caixas móveis visualmente diferentes de elementos estáticos. Ações de subir/puxar caixas exigem affordance visível que não conflite com fuga ou desafios (**CONFIRMADO**, D-042). |
 
 ---
 
@@ -62,9 +64,10 @@
 | **Ênfase** | Furtividade e uso do cenário, **não combate direto poderoso**. |
 | **Ações do jogador** | Arremessar pedras/objetos, distrair inimigos, derrubar árvores/estruturas, usar armadilhas, empurrar inimigos para perigos, manipular água/fogo. |
 | **Arcanjos principais** | Confrontos em **múltiplas fases** com armadilhas ambientais; ao final, ficam debilitados. Jogador escolhe **matar** (crava faca) ou **poupar** (perdoa e vai embora, deixando arcanjo para trás). |
-| **Anjos comuns** | Geralmente cruéis e obedientes aos arcanjos; **alguns ajudam humanos secretamente**. |
+| **Anjos comuns** | **CONFIRMADO** (26/12/2026): **inimigos básicos** distribuídos pelo cenário de forma escolhida (posicionamento do level design), com **pontos de patrulha definidos**. O protagonista pode **atordoá-los** ou **matá-los**, conforme o desenrolar do personagem/rota. Em geral cruéis e obedientes aos arcanjos; **alguns ajudam humanos secretamente**. |
+| **Captura e defesa por rota** | **CONFIRMADO** (26/12/2026): mistura dos modelos **B** (rota pacifista) e **C** (rota genocida). **Rota pacifista (B):** defesa/aparar com objeto e contra-ataque curto sem matar; quando capturado, o protagonista **empurra o inimigo e foge**. **Rota genocida (C):** faca/corpo a corpo contra anjos comuns; quando capturado, **mata** o inimigo. O atordoamento e a morte dependem do desenrolar do personagem/rota. O jogo não vira combate direto poderoso: furtividade, puzzles e ambiente continuam centrais. |
 | **Consequências** | Escolhas principais podem afetar final, leão, dificuldade futura, estado ambiental; descobertas posteriormente, **sem julgamento moral imediato**. |
-| **Pendências** | Como arcanjos poupados repercutem; quais inimigos comuns são poupáveis. |
+| **Pendências** | Como arcanjos poupados repercutem; quais inimigos comuns são poupáveis; regras exatas de atordoamento/morte de anjos e de captura (valores, chances, cooldowns) `PENDENTE`. |
 
 ---
 
@@ -95,9 +98,11 @@
 
 | Regra | Detalhamento |
 |---|---|
-| **Derrota** | Protagonista volta a um **checkpoint específico**. Não vai para prisão nem perde recursos por padrão como punição. |
-| **Checkpoints** | Em áreas específicas do cenário; podem associar-se à entrada de regiões e marcos após chefes. Regra exata de ativação: `PENDENTE`. |
-| **Salvamento manual** | **NÃO cria checkpoint**. Ao carregar partida salva, protagonista reaparece **exatamente onde salvou**, não no checkpoint. |
+| **Derrota** | O protagonista **sofre dano até morrer**; ao morrer, volta ao **checkpoint ativado mais recente** (ponto específico e fixo do cenário). Causas de morte incluem ataques de anjos, NPCs maldosos, animais etc. Não vai para prisão nem perde recursos por padrão como punição. |
+| **Checkpoints** | **Pontos específicos e fixos** do cenário (**CONFIRMADO**, criador, 26/12/2026); podem associar-se à entrada de regiões e marcos após chefes. O retorno após a morte usa apenas o checkpoint ativado mais recente. Regra exata de ativação: `PENDENTE`. |
+| **Salvamento manual e caderno** | O save é feito pelo **caderno do protagonista**, que mostra o capítulo atual "desenhado" e toca uma animação de save. **Não cria checkpoint:** salva apenas o personagem no local exato onde estava, para o jogador voltar ali quando sair e reentrar no jogo. O respawn após morte usa somente checkpoints fixos, nunca o save manual (**CONFIRMADO**, criador, 26/12/2026; D-043). |
+| **Cura e mochila** | O protagonista se cura com **bandagens etc.** e possui uma **mochila** para guardar itens (**CONFIRMADO**, 26/12/2026). |
+| **Caderno e descobertas** | O caderno reúne informações sobre anjos, NPCs etc. O conteúdo só é revelado ao **explorar o mapa e conversar com pessoas**; toda descoberta nova toca uma **notificação no canto superior direito** (**CONFIRMADO**, 26/12/2026). |
 | **Persistência** | Necessário preservar estado relevante de cenário, inimigos, transformações, objetos e missões. Detalhar persistência e segurança de locais de salvamento: `PENDENTE`. |
 
 ---
