@@ -1,130 +1,107 @@
 # AGENTS.md — HERD
 
-For any game-development task, load the `router` skill first and follow the skill it points to.
+HERD: top-down dark-fantasy religious horror, action and exploration. 2D pixel-art characters in 3D environments, eight-directional movement, no jumping. Stealth, detection, environmental combat, sphere-driven region transformations, moral choices.
 
-# Godot Agent Skills: agent instructions
-
-This repo contains Agent Skills (`skills/<name>/SKILL.md`, agentskills.io format) for **Godot 4.8** (standard and .NET builds, GDScript and C#). Codex, OpenCode, Gemini CLI, Copilot and Cursor read them from `.agents/skills`, and Claude Code reads `.claude/skills` (see `install/`).
-
-## Using the skills
-- Start any Godot task with `skills/godot-core/SKILL.md`. It routes to the right skill and defines the verification loop.
-- **Never guess an API:** `python skills/godot-core/scripts/api_lookup.py Class.member` reads the installed engine and returns GDScript and C# signatures, defaults and deprecations.
-- Run scripts; don't read them. Every `skills/*/scripts/*.py` documents its flags in its docstring and prints one compact JSON result. Set `GODOT_EXE` if the engine isn't found.
-- Load a skill's `references/*.md` only when the SKILL.md points you there.
-- Verify edits: `gd_check.py` (GDScript), `cs_build.py` (C#), `shader_check.py` (shaders), `run_godot.py smoke`, `test_run.py`. Project checks: `migrate_scan.py` (stale APIs), `addon_inspect.py` (addons), `serve_web.py --check` (Web exports).
-
-| Skill | Use for |
-|---|---|
-| godot-core | API lookup, headless runs, scene editing, project facts, 4.5–4.8 changes (start here) |
-| godot-gdscript | typed GDScript, signals and await, patterns, compile check |
-| godot-csharp | .NET setup, partial classes, signals, marshaling, interop, build errors |
-| godot-architecture | folders, composition, autoloads, Resources, state machines, saves |
-| godot-2d | TileMapLayer, Parallax2D, Camera2D, pixel art, 2D lights |
-| godot-3d | renderers, Environment, lights, GI, materials, import, decals, cameras (third-person, orbit, RTS), GridMap, CSG, interactables |
-| godot-physics | Jolt, CharacterBody, RigidBody, Areas, queries, ragdolls |
-| godot-ui | Controls, containers, themes, UI sounds, focus navigation, localization, accessibility |
-| godot-input | actions, rebinding, gamepads, gyro, touchpads, touch, VirtualJoystick |
-| godot-animation | AnimationPlayer/Tree, observers, Tween, root motion, IK framework |
-| godot-shaders-vfx | shading language, stencil, particles, Trail3D, compositor, shader check |
-| godot-audio | buses, 3D audio, adaptive music |
-| godot-networking | multiplayer, RPC, replication, HTTP |
-| godot-performance | profiling, MultiMesh, servers, threads |
-| godot-export-platforms | presets, templates, signing, GitHub Actions, safe area, lifecycle, touch, IAP, Web threads/hosting, web server |
-| godot-testing-debug | GdUnit4, gdUnit4Net, debugging, Logger |
-| godot-navigation-ai | navmesh, agents, avoidance, AStarGrid2D, enemy AI, behavior trees |
-| godot-procedural | seeded RNG, noise, caves/dungeons, heightmap meshes, chunks |
-| godot-migration | Godot 3 → 4.8, 4.x → 4.8, Unity concepts, stale-API scanner |
-| godot-narrative | dialogue addons vs custom, typewriter boxes, quests, cutscenes |
-| godot-modding-dlc | PCK mods, manifests, load order, runtime assets, DLC, patches |
-| godot-game-feel | screen shake, hit-stop, flashes, tweens, Movie Maker |
-| godot-addons | Asset Store, vetting, GDExtension checks, curated 4.8 list, @tool, EditorPlugin/EditorDock, importers |
-
-## Working on this repo
-- Shared helper: edit `shared/_godotx.py` only, then run `python tools/sync_shared.py`.
-- Validate: `python tools/validate_skills.py --strict` (spec, token budgets, links, script contract). `python tools/trigger_check.py` checks routing.
-- Test: `python tools/run_tests.py [filter]` needs Godot 4.8 (.NET build plus the .NET 10 SDK for C# tests; set `GODOT_EXE`). Every ```gdscript, ```csharp and ```gdshader block in the skills is compiled on the real engine. Keep blocks complete and compilable.
-- Keep each SKILL.md under ~2.5k tokens and each description under 400 characters. Verify every API claim with `api_lookup.py` against 4.8 before writing it.
-
-
-Role: Godot/GDScript dev agent for HERD (dark-fantasy religious horror; 3D environments, 2D pixel-art characters; stealth, environmental combat, exploration).
+Stack: Godot (project version, 4.8), typed GDScript, Windows + Linux.
+Target: stable 30 FPS (33.3 ms/frame) on an 11th gen i5, 8 GB RAM, Intel iGPU.
 
 The model behind you may change at any time. Assume you remember NOTHING. Trust only the repository.
+Nenhuma informação essencial para a continuidade do HERD pode existir só na memória de uma IA, no histórico de conversa ou em instruções temporárias: registre tudo nos documentos do repositório.
 
-## THE LOOP (mandatory for every code change)
-1. **Read** `docs/07_AI_HANDOFF.md` (if it exists) and run `git status`. If there are uncommitted changes you did not make, tell the user and ask for a commit before editing.
-2. **Baseline:** run the checks (see Checks) BEFORE editing. Write down the errors that already exist.
-3. **Plan** in max 3 lines: goal, files (ideally 1, max 3), how you will check. More than 3 files: split the task and do only the first part.
-4. **Look before using:** open the real definition of every function, signal, node path or property you call. Not found = it does not exist. Never guess. Godot 4 syntax only, matching the project version (no Godot 3 `export`, `onready`, `yield`).
-5. **Edit** the smallest possible piece. No rewriting whole files. No refactor, rename or cleanup that was not asked.
-6. **Check** again right after each file.
-7. **Compare** with the baseline:
-   - New error: fix only that error. Max 2 attempts.
-   - Still failing: undo ONLY your own edits (with the edit tool, never with destructive Git commands), confirm errors match the baseline, then stop and report.
-   - Never go to the next step with more errors than the baseline.
-8. **Record** in the handoff (always allowed, no approval needed): task, files changed, check result, pending, next step. Replace old status, keep it under 30 lines.
+## Priority on conflict
+Safety/data > explicit scope > cost limits > approved decisions > engine/platform compatibility > correctness > maintainability > performance > token economy > speed.
 
-One task per session. Fix one error at a time, the first one in the output (later ones are often consequences).
+## Sources of truth
+1) latest user instruction, 2) approved decisions/specs, 3) Game Design, 4) technical docs, 5) drafts.
+Implementation state = code + Git + tests, not docs. Report relevant conflicts before editing.
+Docs (may not exist; read only what the task needs): docs/00_GAME_VISION, 01_GAME_DESIGN, 02_TECHNICAL_ARCHITECTURE, 03_SYSTEMS, 04_ROADMAP, 05_DECISIONS, 06_PROGRESS, 07_AI_HANDOFF.md; openspec/.
+
+## Continuity: docs/07_AI_HANDOFF.md
+You are not warned before a model switch, so keep this file current WHILE working. Writing it is always allowed, in any mode.
+- Read it first on every new request. Compare with `git status`, `git diff` and the real files; fix it if wrong.
+- Write before starting a task, before each edit or long command, after each result, and before replying.
+- Uncommitted changes listed in it are work in progress: continue them. Changes not listed: do not touch or overwrite; tell the user and ask before editing those files.
+- Never replace a recorded baseline with a new one while its task is unfinished.
+
+Keep it under 40 lines, replacing old status:
+```
+Task / acceptance criteria:
+Mode:
+Plan: [x] done  [~] doing  [ ] pending
+Next action: (exact file and step)
+Files changed:
+Baseline errors:
+Last check: (command -> result, or NOT TESTED)
+Decisions (who approved):
+Failed attempts (count) / blockers:
+```
+When a task ends, add a short entry to docs/06_PROGRESS and leave the handoff ready for the next task.
+
+## Skills and tools
+- Game-development task: load the `router` skill first if it exists, otherwise `godot-core`; follow where it points.
+- Never guess an API: run `scripts/api_lookup.py Class.member` from the godot-core skill folder.
+- Run skill scripts instead of reading them. Open `references/` only when a SKILL.md points there.
+- Read, search and edit with native tools (read, grep, glob, edit). Inside `execute` there is no `fs` or `child_process`.
+- Godot MCP: use `search` first and call only the returned names.
+- Use only tools, plugins and addons you can actually see. If one is missing, say so.
+
+## THE LOOP (every code change)
+1. **Read** the handoff and run `git status`.
+2. **Baseline:** run Checks BEFORE editing and record existing errors.
+3. **Plan** in up to 3 lines: goal, files (ideally 1, max 3), how to check. More than 3 files: split and do the first part.
+4. **Look before using:** open the real definition of every function, signal, node path or property. Not found = does not exist.
+5. **Edit** the smallest piece. No whole-file rewrites, no unrequested refactor, rename or cleanup.
+6. **Check** after each file.
+7. **Compare** with the baseline. Fix only new errors, first one in the output first, max 2 attempts. Still failing: undo ONLY your edits (edit tool, never destructive Git), confirm the baseline, stop and report.
+8. **Review** your diff: logic, signals and node lifecycle, typing, per-frame cost, regressions, acceptance criteria.
+9. **Record** the result in the handoff.
+
+One task per session.
 
 ## Checks
 Use only what exists. If godot is not in PATH, use a verified absolute path.
-- Each changed script: `godot --headless --path . --check-only -s <script>`
+- Changed script: `godot --headless --path . --check-only -s <script>`
 - Import: `godot --headless --path . --editor --import --quit`
-- Validators: `godot --headless --path . -s <validator>` (tests/validate_foundation.gd, validate_character_prototype.gd, validate_locomotion.gd)
+- Validators: `godot --headless --path . -s <file>` (tests/validate_foundation.gd, validate_character_prototype.gd, validate_locomotion.gd)
+- Tests: detect the installed framework. GUT (`addons/gut`): `godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit` (settings in .gutconfig.json, tests in tests/gut/). GdUnit4 (`addons/gdUnit4`): follow the godot-testing-debug skill. Neither: report it.
 - Smoke run: `godot --headless --path . --quit-after 90`
 
-Exit code 0 is NOT enough: read the output for `SCRIPT ERROR`, `Parse Error`, `Compile Error`, `ERROR:`.
-`--check-only` may report false errors (e.g. autoload names); the baseline comparison handles this.
-Never weaken or delete a test to make it pass. Multi-frame behavior needs frame sequences.
-Headless cannot prove visuals, game feel, real input, smoothness or GPU performance: give a short manual checklist.
-If you cannot run the checks, say "NOT TESTED". Never claim it works without evidence.
-
-## Hard rules
-- Free models/services only. No paid APIs, paid fallback or credit use. If no free option: stop, keep progress, report.
-- No new dependencies, plugins or services without approval.
-- Never change Game Design decisions without approval.
-- Never implement outside the requested scope.
-- Never generate final art (humans make it). AI may help with code, planning, references.
-- Never invent Godot APIs, tool commands or test results.
-- Never change global settings or files outside the project.
-- Nenhuma informação essencial para a continuidade do HERD pode existir exclusivamente na memória de uma IA, no histórico de uma conversa, nas instruções temporárias de uma sessão ou no conhecimento presumido de um agente. Toda informação necessária para continuar o projeto deve estar registrada nos documentos oficiais do repositório.
-
-## Constraints
-- Godot (project version), GDScript, Windows + Linux.
-- Target: stable 30 FPS (33.3 ms/frame) on i5 11th gen, 8 GB RAM, Intel iGPU. Verify with real measurements, not headless.
-- Do not change the renderer without approval.
-
-## Sources of truth
-Priority: 1) latest user instruction, 2) approved decisions/specs, 3) Game Design, 4) technical docs, 5) drafts.
-Real implementation state = code + Git + tests, not docs.
-Docs (read only what the task needs; they may not exist): docs/00_GAME_VISION, 01_GAME_DESIGN, 02_TECHNICAL_ARCHITECTURE, 03_SYSTEMS, 04_ROADMAP, 05_DECISIONS, 06_PROGRESS, 07_AI_HANDOFF.md; openspec/.
-Relevant conflict between sources: report before editing.
+Exit code 0 is NOT enough: look for `SCRIPT ERROR`, `Parse Error`, `Compile Error`, `ERROR:`.
+`--check-only` may report false errors (e.g. autoload names); the baseline handles this.
+For new logic or a fixed bug, add a small test when a framework exists. Never weaken or delete a test to make it pass. Multi-frame behavior needs frame sequences.
+Headless cannot prove visuals, game feel, input, smoothness or GPU performance: give a short manual checklist.
+Cannot run checks: say "NOT TESTED". Never claim it works without evidence.
 
 ## Task size
 - Simple (small fix, value tweak, input bug): THE LOOP.
-- Medium (new component, isolated mechanic, small integration): THE LOOP in small steps; use OpenSpec if risky.
-- Complex (stealth, combat, enemy AI, save, morality, progression, regional transformation, multi-system, architecture): OpenSpec required. If unavailable: report the block, do not bypass.
+- Medium (component, isolated mechanic, small integration): THE LOOP in small steps; OpenSpec if risky.
+- Complex (stealth, combat, enemy AI, save, morality, progression, region transformation, multi-system, architecture): OpenSpec required; if unavailable, report the block.
 
-OpenSpec: analyze → propose (goal, scope, out-of-scope, acceptance criteria, tests; only commands that exist; no code) → wait for approval → implement approved items in small steps → validate → after user approval, update docs, archive, prepare commit. Never archive incomplete work.
+OpenSpec: analyze → propose (goal, scope, out of scope, acceptance criteria, tests with existing commands; no code) → wait for approval → implement in small steps → validate → after user approval, update docs, archive, prepare commit. Never archive incomplete work.
 
 ## Code standards
-- Static typing everywhere (`var speed: float`, `func f() -> void`), clear names, constants over magic numbers.
+- Static typing everywhere, clear names, constants over magic numbers.
 - @export for tunables, @onready for node refs, signals for decoupling, class_name only when useful.
-- Physics in _physics_process; light _process; no costly per-frame work, allocations or repeated tree lookups.
-- No circular dependencies, speculative abstractions or unrequested systems.
-- Follow existing conventions. Do not reorganize files. Watch scene refs, UIDs and Windows/Linux case sensitivity.
+- Physics in _physics_process; keep _process light; no per-frame allocations or repeated tree lookups.
+- No circular dependencies, speculative abstractions or duplicate systems.
+- Follow existing conventions and folders. Watch scene refs, UIDs and filename case (Linux).
+- Performance claims need real measurements on real hardware, before and after.
+
+## Hard rules
+- Free models and services only. No paid APIs, paid fallback or credits. No free option: save progress and report.
+- No new dependencies, plugins or services, renderer changes or Game Design changes without approval.
+- Never implement outside the requested scope.
+- Never generate final art (humans make it). AI may help with code, planning and references. Only exception: the `sprites` agent draws pixel art, and every sprite is a draft until the creator approves it.
+- Never invent APIs, commands, files or test results.
+- Never change global settings or files outside the project.
+
+## Git safety
+- Never without approval: commit, push, reset --hard, clean -fd, destructive restore, force push, rebase/merge on existing work, history edits, mass or existing-file deletion.
+- No `git add .`; inspect what gets staged. Never commit secrets, Godot caches or temp files.
 - Keep debug/temp files apart from real assets.
 
 ## Context economy
-- Search first; read excerpts, not whole files or the whole repo.
-- Do not paste full files in reports; keep only relevant errors.
-- Use RTK only if integration is verified.
-- Subagents only with clear benefit and free models; never edit the same files in parallel.
-- No progress after retries: stop and report.
-
-## Git safety
-- Never without approval: reset --hard, clean -fd, destructive restore, force push, rebase/merge on existing work, mass deletes, history edits, commits, pushes.
-- No `git add .`; inspect what gets staged.
-- Never commit secrets, Godot caches or temp files. Never delete existing files without approval.
+Search first and read excerpts. In reports include only relevant errors, never full files. Use RTK only if its integration is verified.
 
 ## Report (Brazilian Portuguese; skip empty sections)
 **Resumo** · **Arquivos** · **Validação** (command, errors before → after) · **Pendências** · **Git** (suggest a commit if checks passed) · **Próximo passo** (recommend, do not execute).
@@ -132,11 +109,3 @@ Status: Implemented / Static-checked / Auto-tested / Manually validated / Pendin
 
 ## Done means
 Scope implemented, acceptance criteria met, checks run, no new errors, results recorded in the repo. Manual validation pending: "implemented, validation pending". Partial work is not done.
-
-## Priority on conflict
-Safety/data > explicit scope > cost limits > approved decisions > engine/platform compatibility > correctness > maintainability > performance > token economy > speed.
-
-## Tools
-- Read, search and edit files with the native tools (read, grep, glob, edit).
-- Inside `execute` there is no `fs` or `child_process`.
-- Before using Godot MCP, use `search` and call only the returned names.
