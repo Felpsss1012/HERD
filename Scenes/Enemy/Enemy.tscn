@@ -1,9 +1,9 @@
-[gd_scene format=3 uid="uid://xj4g65qrcj6q"]
+[gd_scene format=3]
 
-[ext_resource type="Script" uid="uid://s5ihpnums1n3" path="res://Scripts/enemies/enemy_controller.gd" id="1_controller"]
-[ext_resource type="Texture2D" uid="uid://wye0elm5nidc" path="res://Assets/player/down-idle.png" id="2_player_sprite"]
+[ext_resource type="Script" path="res://Scripts/enemies/enemy_controller.gd" id="1_controller"]
+[ext_resource type="Texture2D" path="res://Assets/player/down-idle.png" id="2_player_sprite"]
 
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1"]
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_3l8kd"]
 radius = 0.4
 height = 1.8
 
@@ -59,16 +59,14 @@ height = 1.0
 radius = 2.0
 
 [node name="EnemyController" type="CharacterBody3D" unique_id=1]
-collision_layer = 8
-collision_mask = 15
+collision_layer = 4
+collision_mask = 11
 script = ExtResource("1_controller")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2]
-shape = SubResource("CapsuleShape3D_1")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_3l8kd")
 debug_color = Color(0.8, 0, 0, 1)
-
-[node name="VisionRayCast" type="RayCast3D" parent="." unique_id=3]
-collision_mask = 265
 
 [node name="VisionCone" type="MeshInstance3D" parent="." unique_id=4]
 visible = false
@@ -76,10 +74,12 @@ material_override = SubResource("StandardMaterial3D_vision")
 mesh = SubResource("CylinderMesh_vision")
 
 [node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=5]
-avoidance_enabled = true
+path_desired_distance = 0.5
+target_desired_distance = 0.5
 max_speed = 5.0
 
 [node name="AnimatedSprite3D" type="AnimatedSprite3D" parent="." unique_id=6]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.96, 0)
 pixel_size = 0.03
 sprite_frames = SubResource("SpriteFrames_16osb")
 frame = 1
@@ -87,7 +87,9 @@ frame_progress = 0.22013195
 
 [node name="DetectionZone" type="Area3D" parent="." unique_id=7]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
-collision_layer = 4
+collision_layer = 0
+collision_mask = 2
+monitorable = false
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="DetectionZone" unique_id=8]
 shape = SubResource("CylinderShape3D_detection")

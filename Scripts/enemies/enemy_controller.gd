@@ -2,140 +2,86 @@
 extends CharacterBody3D
 class_name EnemyController
 
-## Controlador de inimigo para o HERD.
-## Implementa sistema de percepção e furtividade (MVP) usando State Pattern.
-## 
-## Estados: PATROL -> SUSPICION -> ALERT -> CHASE -> SEARCHING -> RETURNING -> PATROL
+## Controlador de inimigo do HERD (010.1-010.6).
 ##
-## Camada de física: 3 (inimigos) = layer 8
-## Detecta: Camada 2 (player) = layer 4
+## A percepção é atualizada em baixa frequência (`vision_check_frequency`);
+## as decisões de percepção e a movimentação dos estados rodam por passo de
+## física. A movimentação central (gravidade, orientação e um único
+## `move_and_slide()`) fica neste controlador.
+##
+## Camadas 3D (bit = 2^(N-1)):
+## 1 ambiente = 1, 2 player = 2, 3 inimigos = 4, 4 interagíveis = 8, 9 objetos = 256
 
-## === CONFIGURAÇÕES EXPORTADAS (Balanceáveis) ===
 @export_group("Percepção")
-
-## Ângulo do cone de visão (graus)
+## Ângulo total do cone de visão (graus).
 @export var sight_angle: float = 120.0
-
-## Distância máxima de visão
+## Distância máxima de visão (unidades).
 @export var sight_distance: float = 20.0
-
-## Quanto do alvo deve estar visível (>= threshold = detectado)
-@export var detection_threshold: float = 0.7
-
-## Reduz visibilidade quando player agacha (multiplicador)
+## Multiplicador de visibilidade quando o player está fisicamente agachado.
 @export var crouch_penalty: float = 0.5
-
-## Taxa de acumulação de percepção (por segundo)
+## Taxa de acúmulo de percepção por segundo (com visão livre).
 @export var perception_accumulation_rate: float = 0.5
-
-## Taxa de decaimento de percepção (por segundo)
+## Taxa de decaimento de percepção por segundo (sem visão).
 @export var perception_decay_rate: float = 0.2
-
-## Limiar para entrar em SUSPICION
+## Percepção mínima para entrar em SUSPICION.
 @export var suspicion_threshold: float = 0.3
-
-## Limiar para entrar em CHASE (deteção direta)
+## Percepção mínima para iniciar CHASE.
 @export var detection_threshold_direct: float = 0.7
-
-## Camadas que bloqueiam a visão (obstáculos) - bitmasks das layers
-## Layer 1 (ambiente) = 1, Layer 4 (interagíveis) = 8, Layer 9 (obj) = 256
-@export var vision_blocking_layers: int = 265
-
-## Frequência de verificação de visão (Hz)
+## Camadas que bloqueiam a visão (1 + 8 + 256).
+@export_flags_3d_physics var vision_blocking_layers: int = 265
+## Frequência da checagem de cone + raycast (Hz).
 @export var vision_check_frequency: float = 5.0
+## Altura dos olhos do inimigo, acima da origem (pés).
+@export var eye_height: float = 1.6
+## Altura do ponto observado no alvo, acima da origem do alvo.
+@export var target_height: float = 1.0
 
 @export_group("Movimento")
-
-## Velocidade de caminhada
-@export var walk_speed: float = 2.0
-
-## Velocidade de corrida
-@export var run_speed: float = 4.0
-
-## Aceleração
 @export var acceleration: float = 8.0
-
-## Desaceleração
 @export var deceleration: float = 10.0
-
-## Distância máxima do ponto inicial para patrulha
 @export var max_patrol_distance: float = 8.0
-
-## Velocidade de patrulha
 @export var patrol_speed: float = 1.5
-
-## Velocidade de perseguição
 @export var chase_speed: float = 5.0
-
-## Velocidade de investigação
 @export var investigate_speed: float = 2.0
-
-## Velocidade de retorno
 @export var return_speed: float = 2.5
+@export var arrival_radius: float = 0.5
+@export var turn_speed: float = 8.0
 
 @export_group("Combate")
-
-## Alcance de captura
 @export var capture_range: float = 1.5
-
-## Tempo para capturar quando em alcance
 @export var capture_delay: float = 2.0
 
 @export_group("Patrulha")
-
-## Tempo de espera em cada ponto de patrulha
 @export var patrol_wait_time: float = 1.5
-
-## Pontos de patrulha personalizados (vazio = gera automático)
+## Pontos de patrulha personalizados (vazio = gera ao redor da origem).
 @export var custom_patrol_points: Array[Vector3] = []
 
 @export_group("Tempos de Estado")
-
-## Tempo máximo em ALERT antes de voltar a PATROL
 @export var max_investigate_time: float = 5.0
-
-## Tempo máximo em SEARCHING antes de entrar em RETURNING
 @export var max_search_time: float = 8.0
-
-## Tempo máximo em RETURNING antes de voltar a PATROL
 @export var max_return_time: float = 10.0
-
-## Velocidade de fuga
 @export var flee_speed: float = 3.5
+@export var flee_duration: float = 3.0
 
 @export_group("Debug")
-
-## Desenha gizmo do cone de visão no editor
-@export var draw_vision_gizmo: bool = true
-
-## Mostra cone de visão em tempo de execução
+## Mostra o cone de visão em tempo de execução.
 @export var show_vision_cone_runtime: bool = false
 
-## === SINAIS ===
-## Emitido quando o inimigo detecta o player diretamente
 signal enemy_spotted(target: Node3D)
-
-## Emitido quando o estado de alerta muda
 signal enemy_alert(state: StringName)
-
-## Emitido quando o inimigo captura o player
 signal enemy_captured(target: Node3D)
-
-## Emitido quando o nível de percepção muda
 signal perception_changed(ratio: float)
 
-## === ESTADOS ===
-enum AIState  { 
-	PATROL, 
-	SUSPICION, 
-	ALERT, 
-	CHASE, 
-	SEARCHING, 
-	RETURNING, 
-	FLEE 
+enum AIState {
+	PATROL,
+	SUSPICION,
+	ALERT,
+	CHASE,
+	SEARCHING,
+	RETURNING,
+	FLEE,
 }
 
-## === VARIÁVEIS INTERNAS ===
 var state: AIState = AIState.PATROL
 var spotted_player: Node3D = null
 var last_known_position: Vector3 = Vector3.ZERO
@@ -145,42 +91,21 @@ var patrol_point_index: int = 0
 var patrol_points: Array[Vector3] = []
 var patrol_origin: Vector3 = Vector3.ZERO
 
-## Percepção acumulada (0.0 a 1.0)
 var _perception_level: float = 0.0
-
-## Timer para verificação de visão (5Hz)
 var _vision_check_timer: float = 0.0
-
-## Última posição onde o player foi visto
 var _last_seen_position: Vector3 = Vector3.ZERO
-
-## Tempo no estado atual
 var _state_timer: float = 0.0
-
-## Referência ao NavigationAgent3D
-@onready var _navigation_agent: NavigationAgent3D = $NavigationAgent3D if has_node("NavigationAgent3D") else null
-
-## Velocity property wrapper around linear_velocity for convenient access
-var velocity: Vector3:
-    get:
-        return linear_velocity
-    set(value):
-        linear_velocity = value
-
-## Referência ao DetectionZone
-@onready var _detection_zone: Area3D = $DetectionZone if has_node("DetectionZone") else null
-
-## Referências aos estados (State Pattern)
+var _has_line_of_sight: bool = false
+var _cached_player: CharacterBody3D = null
 var _states: Dictionary = {}
 var _current_state: int = -1
 
-## RayCast3D para verificação de linha de visão
-@onready var _vision_raycast: RayCast3D = $VisionRayCast if has_node("VisionRayCast") else null
+@onready var _navigation_agent: NavigationAgent3D = get_node_or_null(
+	"NavigationAgent3D"
+) as NavigationAgent3D
+@onready var _detection_zone: Area3D = get_node_or_null("DetectionZone") as Area3D
+@onready var _vision_cone_mesh: MeshInstance3D = get_node_or_null("VisionCone") as MeshInstance3D
 
-## Nó para visualização do cone de visão (opcional)
-@onready var _vision_cone_mesh: MeshInstance3D = $VisionCone if has_node("VisionCone") else null
-
-## === FUNÇÕES DE INICIALIZAÇÃO ===
 
 func _ready() -> void:
 	_setup_physics_layers()
@@ -188,40 +113,33 @@ func _ready() -> void:
 	_setup_patrol_points()
 	_setup_states()
 	_setup_vision_cone()
+	_setup_navigation_agent()
 	change_state(&"PATROL")
-	
-	if _vision_raycast != null:
-		_vision_raycast.collision_mask = vision_blocking_layers
-		_vision_raycast.enabled = true
-	
+
 	if _detection_zone != null:
-		_detection_zone.body_entered.connect(_on_detection_zone_body_entered.bind())
-		_detection_zone.body_exited.connect(_on_detection_zone_body_exited.bind())
-	
-	# Configure NavigationAgent3D
-	if _navigation_agent != null:
-		_navigation_agent.navigation_layers = 1
-		_navigation_agent.path_desired_distance = 0.5
-		_navigation_agent.max_speed = chase_speed
-		_navigation_agent.target_position = global_position
+		_detection_zone.body_entered.connect(_on_detection_zone_body_entered)
+
+	_vision_check_timer = _get_vision_check_interval()
 
 
 func _setup_physics_layers() -> void:
-	collision_layer = 8  # 2^3 = layer 3 (inimigos)
-	collision_mask = 1 | 2 | 4  # ambiente, player, interagíveis
+	# Camada 3 (inimigos) = bit 4; colide com ambiente, player e interagíveis.
+	collision_layer = 4
+	collision_mask = 1 | 2 | 8
 
 
 func _setup_patrol_points() -> void:
-	if custom_patrol_points.size() > 0:
+	if not custom_patrol_points.is_empty():
 		patrol_points = custom_patrol_points.duplicate()
-	else:
-		var distance := minf(max_patrol_distance, 5.0)
-		patrol_points = [
-			patrol_origin + Vector3(distance, 0, 0),
-			patrol_origin + Vector3(0, 0, -distance),
-			patrol_origin + Vector3(-distance, 0, 0),
-			patrol_origin + Vector3(0, 0, distance)
-		]
+		return
+
+	var distance := minf(max_patrol_distance, 5.0)
+	patrol_points = [
+		patrol_origin + Vector3(distance, 0.0, 0.0),
+		patrol_origin + Vector3(0.0, 0.0, -distance),
+		patrol_origin + Vector3(-distance, 0.0, 0.0),
+		patrol_origin + Vector3(0.0, 0.0, distance),
+	]
 
 
 func _setup_states() -> void:
@@ -234,347 +152,350 @@ func _setup_states() -> void:
 		AIState.RETURNING: ReturningState.new(),
 		AIState.FLEE: FleeState.new(),
 	}
+	for state_id in _states.keys():
+		var state_obj := _states[state_id] as EnemyState
+		if state_obj != null:
+			state_obj.controller = self
 
-	for state_obj in _states.values():
-		state_obj.controller = self
+
+func _setup_navigation_agent() -> void:
+	if _navigation_agent == null:
+		return
+	_navigation_agent.navigation_layers = 1
+	_navigation_agent.path_desired_distance = 0.5
+	_navigation_agent.target_desired_distance = 0.5
+	_navigation_agent.max_speed = chase_speed
+	_navigation_agent.avoidance_enabled = false
+	_navigation_agent.target_position = global_position
 
 
 func _setup_vision_cone() -> void:
 	if _vision_cone_mesh == null:
 		return
-
 	_vision_cone_mesh.visible = show_vision_cone_runtime
-
 	var cone_mesh := _vision_cone_mesh.mesh as CylinderMesh
-	if cone_mesh != null:
-		var half_angle := deg_to_rad(minf(sight_angle, 160.0) / 2.0)
-		cone_mesh.top_radius = 0.0
-		cone_mesh.height = sight_distance
-		cone_mesh.bottom_radius = sight_distance * tan(half_angle)
+	if cone_mesh == null:
+		return
+
+	# Duplica para não compartilhar raios entre instâncias.
+	cone_mesh = cone_mesh.duplicate() as CylinderMesh
+	var half_angle := deg_to_rad(minf(sight_angle, 160.0) * 0.5)
+	cone_mesh.top_radius = 0.0
+	cone_mesh.height = sight_distance
+	cone_mesh.bottom_radius = sight_distance * tan(half_angle)
+	_vision_cone_mesh.mesh = cone_mesh
+	# Eixo +Y do cilindro passa a apontar para +Z; a ponta fica no inimigo.
+	_vision_cone_mesh.rotation = Vector3(PI * 0.5, 0.0, 0.0)
+	_vision_cone_mesh.position = Vector3(0.0, eye_height, -sight_distance * 0.5)
+
 
 ## === MÁQUINA DE ESTADOS ===
+
 func change_state(new_state: StringName) -> void:
-	if not AIState.has(String(new_state)):
+	var state_key := String(new_state)
+	if not AIState.has(state_key):
 		push_warning("Estado inválido: %s" % new_state)
 		return
 
-	if _states.has(_current_state):
-		_states[_current_state].exit()
+	var target_state: AIState = AIState[state_key]
+	if _current_state == target_state:
+		return
 
-	state = AIState[String(new_state)]
-	_current_state = state
+	var old_state_obj := _states.get(_current_state) as EnemyState
+	if old_state_obj != null:
+		old_state_obj.exit()
+
+	state = target_state
+	_current_state = target_state
 	_state_timer = 0.0
 
-	if _states.has(_current_state):
-		_states[_current_state].enter()
+	var new_state_obj := _states.get(_current_state) as EnemyState
+	if new_state_obj != null:
+		new_state_obj.enter()
 
 	enemy_alert.emit(new_state)
 
+
 func _physics_process(delta: float) -> void:
 	_state_timer += delta
-	
-	# Update perception system
-	_update_perception(delta)
-	
-	# Vision check at 5Hz
+
 	_vision_check_timer += delta
-	var vision_check_interval := 1.0 / vision_check_frequency
-	if _vision_check_timer >= vision_check_interval:
+	var check_interval := _get_vision_check_interval()
+	if _vision_check_timer >= check_interval:
 		_vision_check_timer = 0.0
 		_check_vision()
-	
-	if _current_state != null and _states.has(_current_state):
-		_states[_current_state].update(delta)
-	
-	# Update vision cone visibility
-	if _vision_cone_mesh != null and show_vision_cone_runtime:
-		_vision_cone_mesh.visible = true
-		_vision_cone_mesh.global_rotation = global_rotation
-		_vision_cone_mesh.global_position = global_position + Vector3(0, 1.0, 0)
-	elif _vision_cone_mesh != null:
-		_vision_cone_mesh.visible = false
 
+	_update_perception(delta)
 
-## === SISTEMA DE PERCEPÇÃO ===
-
-func _update_perception(delta: float) -> void:
-	var player := _get_player()
-	if player == null or not is_instance_valid(player):
-		# Decay perception when no player
-		if _perception_level > 0.0:
-			_perception_level = max(0.0, _perception_level - perception_decay_rate * delta)
-			emit_signal("perception_changed", _perception_level)
-		return
-	
-	# Check if player is in vision cone (rough check without raycast)
-	var in_vision_cone := _is_player_in_vision_cone(player)
-	
-	if in_vision_cone:
-		# Accumulate perception
-		var visibility := get_visibility_ratio(player)
-		_perception_level = min(1.0, _perception_level + perception_accumulation_rate * visibility * delta)
+	var current_state_obj := _states.get(_current_state) as EnemyState
+	if current_state_obj != null:
+		current_state_obj.update(delta)
 	else:
-		# Decay perception
-		_perception_level = max(0.0, _perception_level - perception_decay_rate * delta)
-	
-	emit_signal("perception_changed", _perception_level)
+		steer_toward(Vector3.ZERO, delta, deceleration)
+
+	if not is_on_floor():
+		velocity += get_gravity() * delta
+
+	move_and_slide()
+	_update_facing(delta)
+	_update_vision_cone_visibility()
 
 
-func _is_player_in_vision_cone(player: CharacterBody3D) -> bool:
-	var to_target := player.global_position - global_position
-	var distance := to_target.length()
-	
-	if distance > sight_distance:
-		return false
-	
-	var forward := -global_transform.basis.z
-	forward.y = 0.0
-	if forward.length_squared() > 0.0001:
-		forward = forward.normalized()
-		var target_dir := to_target.normalized()
-		target_dir.y = 0.0
-		
-		var angle_diff := rad_to_deg(forward.angle_to(target_dir))
-		if angle_diff > sight_angle / 2.0:
-			return false
-	
-	return true
+func _get_vision_check_interval() -> float:
+	return 1.0 / maxf(vision_check_frequency, 0.1)
 
+
+## === PERCEPÇÃO ===
 
 func _check_vision() -> void:
 	var player := _get_player()
-	if player == null or not is_instance_valid(player):
-		return
-	
-	if _can_see_player():
-		# Direct detection
+	_has_line_of_sight = player != null and _can_see_player()
+
+	if _has_line_of_sight and player != null:
 		_last_seen_position = player.global_position
 		last_known_position = player.global_position
-		spotted_player = player
-		_perception_level = 1.0
-		emit_signal("perception_changed", 1.0)
-		emit_signal("enemy_spotted", player)
-		
-		# State transitions based on current state
-		match state:
-			AIState.PATROL, AIState.SUSPICION, AIState.ALERT:
-				change_state(&"CHASE")
-			AIState.SEARCHING:
-				change_state(&"CHASE")
-			AIState.RETURNING:
-				change_state(&"CHASE")
 	else:
-		# Lost sight of player
-		if spotted_player != null:
-			spotted_player = null
-			# Transition from CHASE to SEARCHING
-			if state == AIState.CHASE:
-				change_state(&"SEARCHING")
+		spotted_player = null
+		if state == AIState.CHASE:
+			change_state(&"SEARCHING")
 
 
-## === DETECÇÃO DE PERCEPÇÃO ===
+func _update_perception(delta: float) -> void:
+	var player := _get_player()
+	var previous := _perception_level
 
-## Verifica se o player está dentro do cone de visão e visível (com raycast)
+	if player != null and _has_line_of_sight:
+		var gain := perception_accumulation_rate * get_visibility_ratio(player)
+		_perception_level = minf(1.0, _perception_level + gain * delta)
+	else:
+		_perception_level = maxf(0.0, _perception_level - perception_decay_rate * delta)
+
+	# Em combate, rever o player mantém a detecção máxima.
+	if _has_line_of_sight and is_combat_state():
+		_perception_level = 1.0
+
+	if not is_equal_approx(previous, _perception_level):
+		perception_changed.emit(_perception_level)
+
+	if player == null or not _has_line_of_sight or state == AIState.FLEE:
+		return
+
+	if _perception_level >= detection_threshold_direct:
+		_start_chase(player)
+	elif _perception_level >= suspicion_threshold:
+		if state == AIState.PATROL or state == AIState.RETURNING:
+			suspicion_timer = 3.0
+			change_state(&"SUSPICION")
+
+
+func _start_chase(player: Node3D) -> void:
+	var newly_spotted := spotted_player == null
+	spotted_player = player
+	_perception_level = 1.0
+
+	if state != AIState.CHASE:
+		change_state(&"CHASE")
+
+	if newly_spotted:
+		perception_changed.emit(_perception_level)
+		enemy_spotted.emit(player)
+
+
 func _can_see_player() -> bool:
 	var player := _get_player()
-	if player == null or not is_instance_valid(player):
+	if player == null:
 		return false
-	
-	# 1. Verificar distância
-	var to_target := player.global_position - global_position
-	var distance := to_target.length()
-	if distance > sight_distance:
+	if not _is_in_vision_cone(player.global_position):
 		return false
-	
-	# 2. Verificar ângulo (cone de visão)
+	var target_point := player.global_position + Vector3.UP * target_height
+	return _has_clear_line(target_point, player)
+
+
+func _is_in_vision_cone(point: Vector3) -> bool:
+	var to_target := point - global_position
+	to_target.y = 0.0
+	if to_target.length() > sight_distance:
+		return false
+
 	var forward := -global_transform.basis.z
 	forward.y = 0.0
-	if forward.length_squared() > 0.0001:
-		forward = forward.normalized()
-		var target_dir := to_target.normalized()
-		target_dir.y = 0.0
-		
-		var angle_diff := rad_to_deg(forward.angle_to(target_dir))
-		if angle_diff > sight_angle / 2.0:
-			return false
-	
-	# 3. Verificar linha de visão (raycast)
-	if is_instance_valid(_vision_raycast):
-		_vision_raycast.target_position = to_target
-		_vision_raycast.force_raycast_update()
-		
-		if _vision_raycast.is_colliding():
-			var collider := _vision_raycast.get_collider()
-			if collider == player or (collider is Node3D and collider.get_parent() == player):
-				# Linha de visão livre para o player
-				var visibility := get_visibility_ratio(player)
-				return visibility >= detection_threshold_direct
-		else:
-			# Raycast não colidiu com nada - visão livre até a distância máxima
-			var visibility := get_visibility_ratio(player)
-			return visibility >= detection_threshold_direct
-	
-	# Fallback sem raycast
-	var visibility := get_visibility_ratio(player)
-	return visibility >= detection_threshold_direct
+	forward = forward.normalized()
+	var direction := to_target.normalized()
+	if forward.length_squared() < 0.0001 or direction.length_squared() < 0.0001:
+		return true
+	return rad_to_deg(forward.angle_to(direction)) <= sight_angle * 0.5
 
 
-## Obtém o player do grupo "player"
+## Raio dos olhos até `point`. Se `target` é informado, a camada do alvo também
+## entra na máscara: o alvo visível é aceito, um obstáculo antes dele bloqueia.
+func _has_clear_line(point: Vector3, target: Node = null) -> bool:
+	var from := global_position + Vector3.UP * eye_height
+	var mask := vision_blocking_layers
+	if target is CollisionObject3D:
+		mask |= (target as CollisionObject3D).collision_layer
+	var query := PhysicsRayQueryParameters3D.create(from, point, mask)
+	query.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return true
+	if target == null:
+		return false
+	var collider := hit.get("collider") as Node
+	if collider == null:
+		return false
+	return collider == target or target.is_ancestor_of(collider)
+
+
 func _get_player() -> CharacterBody3D:
-	var players := get_tree().get_nodes_in_group("player")
-	if players.is_empty():
-		return null
-	return players[0] as CharacterBody3D
+	if not is_instance_valid(_cached_player) or not _cached_player.is_in_group(&"player"):
+		_cached_player = get_tree().get_first_node_in_group(&"player") as CharacterBody3D
+	return _cached_player
 
 
-## Calcula a razão de visibilidade do alvo (0.0 a 1.0)
+## Visibilidade de 0.0 a 1.0 (agachamento e distância).
 func get_visibility_ratio(target: CharacterBody3D) -> float:
+	if target == null or not is_instance_valid(target):
+		return 0.0
 	var ratio := 1.0
-	
-	# Reduz visibilidade se agachado
-	if target.has_method("is_physically_crouched"):
-		if target.is_physically_crouched():
-			ratio *= crouch_penalty
-	
-	# Redução baseada na distância (metade da distância = início da redução)
-	var distance := global_position.distance_to(target.global_position)
-	if distance > sight_distance * 0.5:
-		var dist_factor := 1.0 - (distance - sight_distance * 0.5) / (sight_distance * 0.5)
-		ratio *= clamp(dist_factor, 0.1, 1.0)
-	
+	if target.has_method("is_physically_crouched") and target.is_physically_crouched():
+		ratio *= crouch_penalty
+
+	var half_distance := sight_distance * 0.5
+	var distance := horizontal_distance_to(target.global_position)
+	if distance > half_distance and half_distance > 0.0:
+		var dist_factor := 1.0 - (distance - half_distance) / half_distance
+		ratio *= clampf(dist_factor, 0.1, 1.0)
 	return ratio
 
 
-## === CALLBACKS DE DETECÇÃO ===
+## === MOVIMENTAÇÃO E NAVEGAÇÃO ===
+
+func horizontal_distance_to(point: Vector3) -> float:
+	var offset := point - global_position
+	offset.y = 0.0
+	return offset.length()
+
+
+## Acelera a velocidade horizontal rumo a `target_velocity` (y preservado).
+func steer_toward(target_velocity: Vector3, delta: float, rate: float = 0.0) -> void:
+	var used_rate := acceleration if rate <= 0.0 else rate
+	velocity.x = move_toward(velocity.x, target_velocity.x, used_rate * delta)
+	velocity.z = move_toward(velocity.z, target_velocity.z, used_rate * delta)
+
+
+func move_toward_point(point: Vector3, speed: float, delta: float) -> void:
+	var offset := point - global_position
+	offset.y = 0.0
+	if offset.length_squared() < 0.0001:
+		steer_toward(Vector3.ZERO, delta, deceleration)
+		return
+	steer_toward(offset.normalized() * speed, delta)
+
+
+## Usa o caminho do NavigationAgent3D quando a malha está pronta e há caminho.
+func move_along_navigation(target: Vector3, speed: float, delta: float) -> bool:
+	if _navigation_agent == null or not _is_navigation_map_ready():
+		return false
+	set_navigation_target(target)
+	if _navigation_agent.is_navigation_finished() or not _navigation_agent.is_target_reachable():
+		return false
+	var next_point := _navigation_agent.get_next_path_position()
+	var offset := next_point - global_position
+	offset.y = 0.0
+	if offset.length_squared() < 0.0001:
+		return false
+	steer_toward(offset.normalized() * speed, delta)
+	return true
+
+
+func face_point(point: Vector3, delta: float) -> void:
+	var offset := point - global_position
+	offset.y = 0.0
+	if offset.length_squared() < 0.0001:
+		return
+	var target_yaw := atan2(-offset.x, -offset.z)
+	rotation.y = lerp_angle(rotation.y, target_yaw, clampf(turn_speed * delta, 0.0, 1.0))
+
+
+func _update_facing(delta: float) -> void:
+	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+	if horizontal_speed < 0.1:
+		return
+	var target_yaw := atan2(-velocity.x, -velocity.z)
+	rotation.y = lerp_angle(rotation.y, target_yaw, clampf(turn_speed * delta, 0.0, 1.0))
+
+
+func _update_vision_cone_visibility() -> void:
+	if _vision_cone_mesh != null:
+		_vision_cone_mesh.visible = show_vision_cone_runtime
+
+
+func _is_navigation_map_ready() -> bool:
+	if _navigation_agent == null:
+		return false
+	return NavigationServer3D.map_get_iteration_id(_navigation_agent.get_navigation_map()) > 0
+
+
+## === CALLBACKS ===
 
 func _on_detection_zone_body_entered(body: Node3D) -> void:
-	if body.is_in_group("player"):
-		# Player entrou na zona de proximidade
-		if state == AIState.PATROL:
-			trigger_suspicion(body.global_position)
+	if body.is_in_group(&"player"):
+		trigger_suspicion(body.global_position)
 
 
-func _on_detection_zone_body_exited(body: Node3D) -> void:
-	if body.is_in_group("player"):
-		# Player saiu da zona de proximidade
-		pass
+## === API PÚBLICA ===
 
-
-## === GIZMO DE DEBUG (VISION CONE) ===
-
-func _draw_vision_cone() -> void:
-	if not draw_vision_gizmo or not Engine.is_editor_hint():
-		return
-	
-	# Desenha o cone de visão no editor
-	var half_angle := deg_to_rad(sight_angle / 2.0)
-	var segments := 16
-	var color_detect := Color(1.0, 0.2, 0.2, 0.3)  # Vermelho translúcido
-	var color_edge := Color(1.0, 0.5, 0.0, 0.8)    # Laranja para bordas
-	
-	# Pontos do cone
-	var points: Array[Vector3] = [Vector3.ZERO]
-	
-	for i in range(segments + 1):
-		var angle := -half_angle + (half_angle * 2.0 * i / segments)
-		var dir := Vector3(sin(angle), 0.0, -cos(angle))
-		points.append(dir * sight_distance)
-	
-## Override do _draw para gizmo no editor
-func _draw() -> void:
-	if draw_vision_gizmo:
-		_draw_vision_cone()
-
-
-## === MÉTODOS PÚBLICOS PARA INTEGRAÇÃO EXTERNA ===
-
-## Força o inimigo a entrar em suspeita (ex: ouviu barulho)
 func trigger_suspicion(at_position: Vector3) -> void:
 	last_known_position = at_position
-	if state == AIState.PATROL:
+	if state == AIState.PATROL or state == AIState.RETURNING:
 		suspicion_timer = 3.0
 		change_state(&"SUSPICION")
 
 
-## Força o inimigo a entrar em alerta (ex: viu cadáver)
 func trigger_alert(at_position: Vector3) -> void:
 	last_known_position = at_position
 	if state == AIState.PATROL or state == AIState.SUSPICION:
 		change_state(&"ALERT")
 
 
-## Força o inimigo a investigar uma posição
 func investigate_position(at_position: Vector3) -> void:
-	last_known_position = at_position
-	if state == AIState.PATROL or state == AIState.SUSPICION:
-		change_state(&"ALERT")
+	trigger_alert(at_position)
 
 
-## Retorna o estado atual como StringName
 func get_state_name() -> StringName:
-	match state:
-		AIState.PATROL: return &"PATROL"
-		AIState.SUSPICION: return &"SUSPICION"
-		AIState.ALERT: return &"ALERT"
-		AIState.CHASE: return &"CHASE"
-		AIState.SEARCHING: return &"SEARCHING"
-		AIState.RETURNING: return &"RETURNING"
-		AIState.FLEE: return &"FLEE"
-		_: return &"PATROL"
+	return StringName(AIState.keys()[state])
 
 
-## Verifica se o inimigo está em estado de combate/perseguição
 func is_combat_state() -> bool:
 	return state == AIState.CHASE or state == AIState.SEARCHING
 
 
-## Verifica se o inimigo pode ver uma posição específica
-func can_see_position(position: Vector3) -> bool:
-	var to_target := position - global_position
-	var distance := to_target.length()
-	
-	if distance > sight_distance:
-		return false
-	
-	var forward := -global_transform.basis.z
-	forward.y = 0.0
-	if forward.length_squared() > 0.0001:
-		forward = forward.normalized()
-		var target_dir := to_target.normalized()
-		target_dir.y = 0.0
-		
-		var angle_diff := rad_to_deg(forward.angle_to(target_dir))
-		if angle_diff > sight_angle / 2.0:
-			return false
-	
-	if is_instance_valid(_vision_raycast):
-		_vision_raycast.target_position = to_target
-		_vision_raycast.force_raycast_update()
-		return not _vision_raycast.is_colliding()
-	
-	return true
+func can_see_position(point: Vector3) -> bool:
+	return _is_in_vision_cone(point) and _has_clear_line(point)
 
 
-## Retorna o nível atual de percepção (0.0 a 1.0)
 func get_perception_level() -> float:
 	return _perception_level
 
 
-## Define alvo para o NavigationAgent3D
 func set_navigation_target(target: Vector3) -> void:
-	if _navigation_agent != null:
-		_navigation_agent.target_position = target
+	if _navigation_agent == null:
+		return
+	if _navigation_agent.target_position.distance_squared_to(target) < 0.01:
+		return
+	_navigation_agent.target_position = target
 
 
-## Obtém o próximo ponto do caminho do NavigationAgent3D
+## Retorna Vector3.ZERO quando não há caminho disponível.
 func get_next_path_point() -> Vector3:
-	if _navigation_agent != null and _navigation_agent.get_next_path_position() != Vector3.ZERO:
-		return _navigation_agent.get_next_path_position()
-	return Vector3.ZERO
+	if not has_valid_path():
+		return Vector3.ZERO
+	return _navigation_agent.get_next_path_position()
 
 
-## Verifica se o NavigationAgent3D tem caminho válido
 func has_valid_path() -> bool:
-	if _navigation_agent != null:
-		return _navigation_agent.get_next_path_position() != Vector3.ZERO
-	return false
+	return (
+		_navigation_agent != null
+		and _is_navigation_map_ready()
+		and not _navigation_agent.is_navigation_finished()
+	)

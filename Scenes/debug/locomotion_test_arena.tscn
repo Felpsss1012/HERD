@@ -1,9 +1,9 @@
-[gd_scene format=3 uid="uid://mrv3i60vmhx6"]
+[gd_scene format=3]
 
-[ext_resource type="PackedScene" uid="uid://b30hetyqa54fi" path="res://Scenes/Player.tscn" id="1_player"]
-[ext_resource type="Script" uid="uid://bdlwog1cv0ra6" path="res://Scripts/debug/debug_overlay.gd" id="2_debug"]
-[ext_resource type="Script" uid="uid://boavgwhfjmh3b" path="res://Scripts/debug/ramp_geometry.gd" id="3_ramp"]
-[ext_resource type="PackedScene" uid="uid://xj4g65qrcj6q" path="res://Scenes/Enemy/Enemy.tscn" id="4_840fs"]
+[ext_resource type="PackedScene" path="res://Scenes/Player.tscn" id="1_player"]
+[ext_resource type="Script" path="res://Scripts/debug/debug_overlay.gd" id="2_debug"]
+[ext_resource type="Script" path="res://Scripts/debug/ramp_geometry.gd" id="3_ramp"]
+[ext_resource type="PackedScene" path="res://Scenes/Enemy/Enemy.tscn" id="4_840fs"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat_1"]
 sky_top_color = Color(0.16, 0.2, 0.32, 1)
@@ -90,8 +90,6 @@ size = Vector3(0.6, 0.5, 2.6)
 [sub_resource type="BoxMesh" id="BoxMesh_CrouchBar"]
 size = Vector3(0.6, 0.5, 2.6)
 
-[sub_resource type="NavigationMesh" id="NavigationMesh_840fs"]
-
 [node name="LocomotionTestArena" type="Node3D" unique_id=1289738928]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=141385864]
@@ -104,7 +102,7 @@ light_energy = 1.1
 shadow_enabled = true
 
 [node name="Player" parent="." unique_id=904187916 instance=ExtResource("1_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2660975, 4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 4)
 
 [node name="DebugOverlay" type="CanvasLayer" parent="." unique_id=75210571]
 layer = 128
@@ -273,17 +271,4 @@ text = "borda de queda LIVRE (lado oeste)
 font_size = 20
 
 [node name="EnemyController" parent="." unique_id=1 instance=ExtResource("4_840fs")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.049213, 2.259327, 0.48938274)
-
-[node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=1129273136]
-
-[node name="@NavigationRegion3D@29821" type="NavigationRegion3D" parent="." unique_id=1319880187]
-navigation_mesh = SubResource("NavigationMesh_840fs")
-
-[node name="EnemyTestArena" type="Node3D" parent="." unique_id=1162232826]
-
-[node name="NavigationRegion3D" type="NavigationRegion3D" parent="EnemyTestArena" unique_id=1018160230]
-
-[node name="Ground" type="StaticBody3D" parent="EnemyTestArena/NavigationRegion3D" unique_id=363415904]
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="EnemyTestArena/NavigationRegion3D/Ground" unique_id=1215363604]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0.5)

@@ -1,49 +1,26 @@
-## SuspicionState - Enemy behavior when suspicious of player location.
-## Turns toward last known position and may detect player visually.
+## SuspicionState - para, observa e encara a última posição conhecida.
+## O controlador promove a CHASE quando a percepção acumulada atinge o limiar.
 
 class_name SuspicionState
 extends EnemyState
 
 
-## Maximum time to stay in suspicion before returning to patrol (seconds).
-@export var max_suspicion_time: float = 5.0
-var _suspicion_timer: float = 0.0
-
-
 func enter() -> void:
-	_suspicion_timer = max_suspicion_time
-	if controller != null:
-		controller.velocity = Vector3.ZERO
-		controller.emit_signal("enemy_alert", "SUSPICION")
+	if controller == null:
+		return
+	if controller.suspicion_timer <= 0.0:
+		controller.suspicion_timer = 3.0
+	controller.steer_toward(Vector3.ZERO, 1.0, controller.deceleration)
 
 
 func update(delta: float) -> void:
 	if controller == null:
 		return
-	
-	# Check for direct player detection
-	if _can_see_player():
-		_change_state(&"CHASE")
-		return
-	
-	_suspicion_timer -= delta
-	
-	# Turn to face last known position
+
+	controller.steer_toward(Vector3.ZERO, delta, controller.deceleration)
 	if controller.last_known_position != Vector3.ZERO:
-		_turn_toward(controller.last_known_position, delta)
-	
-	# Timeout - return to patrol
-	if _suspicion_timer <= 0.0:
+		controller.face_point(controller.last_known_position, delta)
+
+	controller.suspicion_timer -= delta
+	if controller.suspicion_timer <= 0.0:
 		_change_state(&"PATROL")
-
-
-func _turn_toward(target_pos: Vector3, delta: float) -> void:
-	var direction: Vector3 = (target_pos - controller.global_position).normalized()
-	direction.y = 0.0
-	if direction.length_squared() > 0.01:
-		var target_rotation := atan2(direction.x, direction.z)
-		controller.rotation.y = lerp_angle(controller.rotation.y, target_rotation, 5.0 * delta)
-
-
-func exit() -> void:
-	pass

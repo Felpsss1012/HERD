@@ -1,9 +1,8 @@
-[gd_scene format=3 uid="uid://e8a3d7f2e1b"]
+[gd_scene format=3]
 
-[ext_resource type="PackedScene" uid="uid://b30hetyqa54fi" path="res://Scenes/Player.tscn" id="1_player"]
-[ext_resource type="PackedScene" uid="uid://xj4g65qrcj6q" path="res://Scenes/Enemy/Enemy.tscn" id="2_enemy"]
-
-[ext_resource type="Script" uid="uid://bdlwog1cv0ra6" path="res://Scripts/debug/debug_overlay.gd" id="3_debug"]
+[ext_resource type="PackedScene" path="res://Scenes/Player.tscn" id="1_player"]
+[ext_resource type="Script" path="res://Scripts/debug/debug_overlay.gd" id="2_d6x3v"]
+[ext_resource type="PackedScene" path="res://Scenes/Enemy/Enemy.tscn" id="2_enemy"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat_1"]
 sky_top_color = Color(0.12, 0.15, 0.25, 1)
@@ -22,13 +21,14 @@ ambient_light_color = Color(0.4, 0.4, 0.45, 1)
 ambient_light_energy = 0.3
 tonemap_mode = 2
 
+[sub_resource type="NavigationMesh" id="NavigationMesh_1"]
+
 [sub_resource type="BoxMesh" id="Mesh_ground"]
 size = Vector3(20, 1, 20)
 
 [sub_resource type="StandardMaterial3D" id="Mat_ground"]
 albedo_color = Color(0.35, 0.35, 0.35, 1)
 roughness = 0.85
-metallic = 0.0
 
 [sub_resource type="BoxShape3D" id="Shape_ground"]
 size = Vector3(20, 1, 20)
@@ -39,7 +39,6 @@ size = Vector3(2, 3, 2)
 [sub_resource type="StandardMaterial3D" id="Mat_obstacle"]
 albedo_color = Color(0.5, 0.3, 0.25, 1)
 roughness = 0.9
-metallic = 0.0
 
 [sub_resource type="BoxShape3D" id="Shape_obstacle"]
 size = Vector3(2, 3, 2)
@@ -54,10 +53,6 @@ roughness = 0.85
 [sub_resource type="BoxShape3D" id="Shape_wall"]
 size = Vector3(0.5, 3, 10)
 
-[sub_resource type="NavigationMesh" id="NavigationMesh_1"
-	geometry_source = 2
-]
-
 [node name="EnemyTestArena" type="Node3D" unique_id=1]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=2]
@@ -70,11 +65,11 @@ light_energy = 1.2
 shadow_enabled = true
 
 [node name="Player" parent="." unique_id=5 instance=ExtResource("1_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.8, -5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.6, -5)
 
 [node name="DebugOverlay" type="CanvasLayer" parent="." unique_id=4]
 layer = 128
-script = ExtResource("3_debug")
+script = ExtResource("2_d6x3v")
 player_path = NodePath("../Player/CharacterBody3D")
 
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=6]
@@ -83,41 +78,41 @@ navigation_mesh = SubResource("NavigationMesh_1")
 [node name="Ground" type="StaticBody3D" parent="NavigationRegion3D" unique_id=7]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Ground" unique_id=8]
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/Ground" unique_id=8]
 mesh = SubResource("Mesh_ground")
 surface_material_override/0 = SubResource("Mat_ground")
 
-[node name="Collision" type="CollisionShape3D" parent="Ground" unique_id=9]
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/Ground" unique_id=9]
 shape = SubResource("Shape_ground")
 
 [node name="VisionBlocker" type="StaticBody3D" parent="NavigationRegion3D" unique_id=10]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="VisionBlocker" unique_id=11]
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/VisionBlocker" unique_id=11]
 mesh = SubResource("Mesh_obstacle")
 surface_material_override/0 = SubResource("Mat_obstacle")
 
-[node name="Collision" type="CollisionShape3D" parent="VisionBlocker" unique_id=12]
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/VisionBlocker" unique_id=12]
 shape = SubResource("Shape_obstacle")
 
 [node name="Wall" type="StaticBody3D" parent="NavigationRegion3D" unique_id=13]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1.5, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Wall" unique_id=14]
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/Wall" unique_id=14]
 mesh = SubResource("Mesh_wall")
 surface_material_override/0 = SubResource("Mat_wall")
 
-[node name="Collision" type="CollisionShape3D" parent="Wall" unique_id=15]
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/Wall" unique_id=15]
 shape = SubResource("Shape_wall")
 
 [node name="PatrolMarker1" type="Marker3D" parent="." unique_id=16]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.8, 2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 2)
 
 [node name="PatrolMarker2" type="Marker3D" parent="." unique_id=17]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.8, 2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 2)
 
 [node name="PatrolMarker3" type="Marker3D" parent="." unique_id=18]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4)
 
 [node name="EnemyController" parent="." unique_id=19 instance=ExtResource("2_enemy")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.8, 2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 2)
